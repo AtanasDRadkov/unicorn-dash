@@ -441,7 +441,7 @@ function drawHomeTiles(){
  if(!unicornSprite.naturalWidth)return;
  ['dashTile','careTile'].forEach((id,i)=>{const cv=document.getElementById(id);if(!cv)return;const p=cv.getContext('2d'),s=variants[i?1:0]||unicornSprite;const ratio=Math.min(142/unicornSprite.naturalWidth,128/unicornSprite.naturalHeight),w=unicornSprite.naturalWidth*ratio,h=unicornSprite.naturalHeight*ratio;p.clearRect(0,0,220,160);p.drawImage(s,(220-w)/2,143-h,w,h);});
 }
-function goHome(){state='home';homeScreen.hidden=false;careScreen.hidden=true;iceScreen.hidden=true;hideScreen.hidden=true;dressScreen.hidden=true;partyScreen.hidden=true;gardenScreen.hidden=true;kitchenScreen.hidden=true;gardenDrag.hidden=true;gardenDragging=null;mixPointer=null;iceDrag.hidden=true;iceDragging=null;dashHome.hidden=true;panel.hidden=true;pause.hidden=true;activeDrag=activeStroke=null;careDrag.hidden=true;}
+function goHome(){state='home';homeScreen.hidden=false;careScreen.hidden=true;iceScreen.hidden=true;hideScreen.hidden=true;dressScreen.hidden=true;partyScreen.hidden=true;gardenScreen.hidden=true;kitchenScreen.hidden=true;gardenDrag.hidden=true;gardenDragging=null;mixPointer=null;pancakePointer=null;iceDrag.hidden=true;iceDragging=null;dashHome.hidden=true;panel.hidden=true;pause.hidden=true;activeDrag=activeStroke=null;careDrag.hidden=true;}
 function openDashGame(){homeScreen.hidden=true;careScreen.hidden=true;dashHome.hidden=false;state='start';points=0;y=vy=clock=distance=since=flash=0;obstacles=[];trail=[];celebration=[];winTime=0;winPanel=false;updateScore();show('🦄 Unicorn Dash','Jump over 10 little flowers!','Play!');resize();}
 function syncCareColors(){colorButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)));}
 function openCareGame(){state='care';homeScreen.hidden=true;careScreen.hidden=false;dashHome.hidden=true;panel.hidden=true;pause.hidden=true;activeDrag=activeStroke=null;careDrag.hidden=true;careBubbles=[];careParticles=[];reaction=0;careClock=0;careLast=-10;chooseTool('pet');syncCareColors();resizeCare();}
@@ -772,35 +772,71 @@ const kitchenScreen=get('kitchenScreen'),kitchenStage=get('kitchenStage'),kitche
 const kitchenIngredients=[['Egg','🥚'],['Milk','🥛'],['Flour','🌾']],kitchenToppings=[['Berries','🍓'],['Honey','🍯'],['Stars','⭐']];
 const recipeIcons=['🥚','🥣','🍳','🥞','🍓','💗'];
 const kitchenSteps=[];
-let kitchenPhase=0,kitchenAdded=[false,false,false],mixAmount=0,mixPointer=null,kitchenPancakes=0,flipped=false,kitchenDecor=[],kitchenClock=0,kitchenHappy=0,kitchenFlip=0,kitchenSplash=0;
+let kitchenPhase=0,kitchenAdded=[false,false,false],mixAmount=0,mixPointer=null,pancakePointer=null,kitchenPancakes=0,flipped=false,kitchenDecor=[],kitchenClock=0,kitchenHappy=0,kitchenFlip=0,kitchenSplash=0;
 recipeIcons.forEach((icon,i)=>{const s=document.createElement('span');s.className='kitchen-step';s.textContent=icon;s.setAttribute('aria-label','Recipe step '+(i+1));get('kitchenProgress').appendChild(s);kitchenSteps.push(s);});
 function kitchenButton(name,icon,fn,disabled=false,primary=false){const b=makeMiniChoice(kitchenChoices,'kitchen-button'+(primary?' primary':''),name,icon,fn);b.disabled=disabled;return b;}
 function syncKitchenProgress(){kitchenSteps.forEach((b,i)=>{b.classList.toggle('done',i<kitchenPhase);b.classList.toggle('current',i===kitchenPhase);});kitchenMeter.hidden=kitchenPhase!==1;kitchenMeterFill.style.width=Math.min(100,mixAmount/10*100)+'%';}
-function setKitchenPhase(i){kitchenPhase=i;mixPointer=null;refreshKitchen();}
+function setKitchenPhase(i){kitchenPhase=i;mixPointer=null;pancakePointer=null;refreshKitchen();}
 function refreshKitchen(){
  kitchenChoices.textContent='';syncKitchenProgress();
  if(kitchenPhase===0){kitchenTip.textContent='Add eggs, milk and flour!';kitchenIngredients.forEach((d,i)=>kitchenButton(kitchenAdded[i]?'✓ '+d[0]:d[0],d[1],()=>{if(kitchenAdded[i])return;kitchenAdded[i]=true;kitchenSplash=.55;sound('pop');if(kitchenAdded.every(Boolean))setKitchenPhase(1);else refreshKitchen();},kitchenAdded[i]));}
  else if(kitchenPhase===1){kitchenTip.textContent='Stir the batter! Draw circles or tap.';kitchenButton('Mix','🥄',()=>stirKitchen(2),false,true);}
- else if(kitchenPhase===2){kitchenTip.textContent='Pour batter into the pan!';kitchenButton('Pour','🥣',()=>{flipped=false;kitchenSplash=.6;setKitchenPhase(3);sound('pop');},false,true);}
- else if(kitchenPhase===3){kitchenTip.textContent=flipped?'Put the pancake on the plate!':'Flip your pancake!';kitchenButton(flipped?'Plate':'Flip',flipped?'🍽️':'🍳',()=>{if(!flipped){flipped=true;kitchenFlip=.65;sound('sparkle');refreshKitchen();}else{kitchenPancakes++;sound('pop');if(kitchenPancakes>=3)setKitchenPhase(4);else setKitchenPhase(2);}},false,true);if(kitchenPancakes>0)kitchenButton('Decorate','🍓',()=>setKitchenPhase(4));}
+ else if(kitchenPhase===2){kitchenTip.textContent='Pour batter into the pan!';kitchenButton('Pour','🥣',()=>{flipped=false;kitchenSplash=.6;setKitchenPhase(3);sound('pop');},false,true);if(kitchenPancakes>0)kitchenButton('Decorate','🍓',()=>setKitchenPhase(4));}
+ else if(kitchenPhase===3){kitchenTip.textContent=flipped?'Drag the pancake onto the plate!':'Swipe up on the pan to flip!';kitchenButton(flipped?'Plate':'Flip',flipped?'🍽️':'🍳',flipped?platePancake:flipPancake,false,true);}
  else if(kitchenPhase===4){kitchenTip.textContent='Decorate your pancakes!';kitchenToppings.forEach((d,i)=>kitchenButton(d[0],d[1],()=>{if(kitchenDecor.length>=9)kitchenDecor.shift();kitchenDecor.push(i);sound('sparkle');}));kitchenButton('Feed unicorn','💗',()=>{kitchenHappy=2.5;sound('yay');setKitchenPhase(5);},false,true);}
  else{kitchenTip.textContent='Your unicorn loved it! 💗';kitchenButton('Cook again','🥞',resetKitchen,false,true);}
 }
+function flipPancake(){if(state!=='kitchen'||kitchenPhase!==3||flipped)return;flipped=true;pancakePointer=null;kitchenFlip=reduceMotion?0:.65;sound('sparkle');refreshKitchen();}
+function platePancake(){if(state!=='kitchen'||kitchenPhase!==3||!flipped)return;pancakePointer=null;kitchenFlip=0;kitchenPancakes++;sound('pop');if(kitchenPancakes>=3)setKitchenPhase(4);else setKitchenPhase(2);}
+function kitchenGeometry(w,h){
+ const z=Math.min(w*.0039,h*.006,1.8);
+ // Plate above the unicorn; its hit area is independent of the pan.
+ return {panX:w*.72,panY:h*.66,plateX:w*.27,plateY:h*.23,z,plateZ:Math.min(w*.0033,h*.0036,1.35)};
+}
+function kitchenPoint(e){const a=kitchenCanvas.getBoundingClientRect();return {x:e.clientX-a.left,y:e.clientY-a.top,g:kitchenGeometry(a.width,a.height),w:a.width,h:a.height};}
+function nearPan(p){const {panX,panY,z}=p.g;return Math.abs(p.x-panX)<=Math.max(45,72*z)&&Math.abs(p.y-panY)<=Math.max(42,45*z);}
+function nearPlate(p){const {plateX,plateY,plateZ}=p.g;return Math.abs(p.x-plateX)<=Math.max(48,64*plateZ)&&Math.abs(p.y-plateY)<=Math.max(45,44*plateZ);}
 function stirKitchen(amount){if(kitchenPhase!==1)return;mixAmount=Math.min(10,mixAmount+amount);kitchenSplash=.35;sound('pop');syncKitchenProgress();if(mixAmount>=10)setKitchenPhase(2);}
 function resetKitchen(){kitchenAdded=[false,false,false];mixAmount=0;kitchenPancakes=0;flipped=false;kitchenDecor=[];kitchenClock=kitchenHappy=kitchenFlip=kitchenSplash=0;setKitchenPhase(0);}
 function openKitchenGame(){goHome();state='kitchen';homeScreen.hidden=true;kitchenScreen.hidden=false;resetKitchen();drawKitchen();}
 get('openKitchen').addEventListener('click',openKitchenGame);get('kitchenHome').addEventListener('click',goHome);get('kitchenReset').addEventListener('click',resetKitchen);get('kitchenColor').addEventListener('click',()=>selectUnicorn((selected+1)%3));
-kitchenCanvas.addEventListener('pointerdown',e=>{if(state!=='kitchen'||kitchenPhase!==1)return;e.preventDefault();mixPointer={id:e.pointerId,x:e.clientX,y:e.clientY};kitchenCanvas.setPointerCapture?.(e.pointerId);stirKitchen(1);});
-kitchenCanvas.addEventListener('pointermove',e=>{if(!mixPointer||mixPointer.id!==e.pointerId)return;const d=Math.hypot(e.clientX-mixPointer.x,e.clientY-mixPointer.y);if(d>8){mixPointer.x=e.clientX;mixPointer.y=e.clientY;stirKitchen(Math.min(1.5,d/40));}});
-const endMix=e=>{if(mixPointer?.id===e.pointerId)mixPointer=null;};
-kitchenCanvas.addEventListener('pointerup',endMix);kitchenCanvas.addEventListener('pointercancel',endMix);kitchenCanvas.addEventListener('lostpointercapture',endMix);
+kitchenCanvas.addEventListener('pointerdown',e=>{
+ if(state!=='kitchen'||mixPointer||pancakePointer)return;
+ if(kitchenPhase===1){e.preventDefault();mixPointer={id:e.pointerId,x:e.clientX,y:e.clientY};kitchenCanvas.setPointerCapture?.(e.pointerId);stirKitchen(1);}
+ else if(kitchenPhase===3){const p=kitchenPoint(e);if(!nearPan(p))return;e.preventDefault();pancakePointer={id:e.pointerId,mode:flipped?'plate':'flip',x:p.x,y:p.y,startX:p.x,startY:p.y};kitchenCanvas.setPointerCapture?.(e.pointerId);}
+});
+kitchenCanvas.addEventListener('pointermove',e=>{
+ if(mixPointer?.id===e.pointerId){const d=Math.hypot(e.clientX-mixPointer.x,e.clientY-mixPointer.y);if(d>8){mixPointer.x=e.clientX;mixPointer.y=e.clientY;stirKitchen(Math.min(1.5,d/40));}return;}
+ if(pancakePointer?.id!==e.pointerId)return;
+ const p=kitchenPoint(e),d=pancakePointer;d.x=p.x;d.y=p.y;
+ if(d.mode==='flip'&&d.startY-p.y>=Math.max(20,Math.min(45,p.h*.13))){flipPancake();}
+});
+function endKitchenGesture(e){
+ if(mixPointer?.id===e.pointerId)mixPointer=null;
+ if(pancakePointer?.id!==e.pointerId)return;
+ const d=pancakePointer;pancakePointer=null;
+ if(e.type!=='pointerup'||state!=='kitchen'||kitchenPhase!==3)return;
+ const p=kitchenPoint(e);
+ if(d.mode==='flip'&&d.startY-p.y>=Math.max(20,Math.min(45,p.h*.13)))flipPancake();
+ else if(d.mode==='plate'){if(nearPlate(p))platePancake();else kitchenTip.textContent='Try dragging it onto the plate!';}
+}
+kitchenCanvas.addEventListener('pointerup',endKitchenGesture);kitchenCanvas.addEventListener('pointercancel',endKitchenGesture);kitchenCanvas.addEventListener('lostpointercapture',endKitchenGesture);
 function updateKitchen(dt){kitchenClock+=dt;kitchenHappy=Math.max(0,kitchenHappy-dt);kitchenFlip=Math.max(0,kitchenFlip-dt);kitchenSplash=Math.max(0,kitchenSplash-dt);}
 function drawKitchen(){
  const a=fitMiniCanvas(kitchenCanvas,kitchenStage,kc);if(!a)return;const {w,h}=a;
  const ratio=unicornSprite.naturalWidth?unicornSprite.naturalHeight/unicornSprite.naturalWidth:1,pw=Math.min(w*.41,h*.52/ratio,250),ph=pw*ratio,px=w*.045,py=h*.82-ph;
  miniOval(kc,px+pw*.5,h*.83,pw*.34,4,'#9f759733');
  if(unicornSprite.complete&&unicornSprite.naturalWidth)kc.drawImage(variants[selected]||unicornSprite,px,py-(reduceMotion?0:Math.sin(kitchenHappy*9)*Math.min(8,kitchenHappy*4)),pw,ph);
- const x=w*.72,y=h*.66,z=Math.min(w*.0039,h*.006,1.8);kc.save();kc.translate(x,y);kc.scale(z,z);
+ const geo=kitchenGeometry(w,h),{panX:x,panY:y,z}=geo;
+ if(kitchenPhase===2||kitchenPhase===3){
+  kc.save();kc.translate(geo.plateX,geo.plateY);kc.scale(geo.plateZ,geo.plateZ);
+  miniOval(kc,0,4,58,15,'#c5abd1');miniOval(kc,0,0,56,14,'#fffaf7');miniOval(kc,0,0,45,10,'#f1dff1');
+  for(let i=0;i<kitchenPancakes;i++){miniOval(kc,0,-5-i*9,36,12,'#bb824d');miniOval(kc,0,-8-i*9,36,10,'#edbd7a');}
+  if(kitchenPhase===3&&flipped&&pancakePointer?.mode==='plate'){kc.strokeStyle='#b58ac8';kc.lineWidth=2;kc.beginPath();kc.ellipse(0,-4,62,23,0,0,Math.PI*2);kc.stroke();}
+  kc.restore();
+  if(kitchenPhase===3&&flipped){kc.font=Math.max(11,Math.min(15,h*.05))+'px system-ui';kc.textAlign='center';kc.textBaseline='middle';kc.fillStyle='#795c90';kc.fillText('🍽 Plate',geo.plateX,geo.plateY+Math.max(19,20*geo.plateZ));}
+ }
+ kc.save();kc.translate(x,y);kc.scale(z,z);
  if(kitchenPhase<=1){
   // A mixing bowl, visible ingredients, and a spoon that moves as the batter is stirred.
   miniOval(kc,0,34,51,9,'#a78a9a33');
@@ -814,9 +850,9 @@ function drawKitchen(){
   // Pan and pancake, with a real visual flip animation.
   kc.strokeStyle='#766579';kc.lineWidth=10;kc.lineCap='round';kc.beginPath();kc.moveTo(40,5);kc.lineTo(65,22);kc.stroke();
   miniOval(kc,0,12,51,19,'#62546b');miniOval(kc,0,4,49,18,'#a197ae');miniOval(kc,0,2,42,14,'#51465c');
-  if(kitchenPhase===3){const lift=reduceMotion?0:Math.sin(kitchenFlip/.65*Math.PI)*40,ys=reduceMotion?1:Math.max(.12,Math.abs(Math.cos(kitchenFlip/.65*Math.PI*2)));miniOval(kc,0,-lift,35,12*ys,flipped?'#d8a15d':'#f2d1a0');miniOval(kc,-8,-lift-3,19,6*ys,flipped?'#efc181':'#fae5bf');}
+  if(kitchenPhase===3&&pancakePointer?.mode!=='plate'){const lift=reduceMotion?0:Math.sin(kitchenFlip/.65*Math.PI)*40,ys=reduceMotion?1:Math.max(.12,Math.abs(Math.cos(kitchenFlip/.65*Math.PI*2)));miniOval(kc,0,-lift,35,12*ys,flipped?'#d8a15d':'#f2d1a0');miniOval(kc,-8,-lift-3,19,6*ys,flipped?'#efc181':'#fae5bf');}
   if(kitchenPhase===2)miniEmoji(kc,'🥣',-10,-35,36);
-  if(kitchenPancakes)miniEmoji(kc,'🥞',-48,-44,32);
+
  }else{
   miniOval(kc,0,23,57,13,'#d7bed9');miniOval(kc,0,20,53,11,'#fff9f8');
   const fade=kitchenPhase===5?Math.min(1,kitchenHappy/1.3):1;
@@ -824,6 +860,8 @@ function drawKitchen(){
   kitchenDecor.forEach((v,i)=>miniEmoji(kc,kitchenToppings[v][1],-25+(i%4)*16,1-kitchenPancakes*10-Math.floor(i/4)*10,18));kc.restore();
  }
  kc.restore();
+ if(kitchenPhase===3&&pancakePointer?.mode==='plate'){const p=pancakePointer;miniOval(kc,p.x,p.y,35*z,12*z,'#d8a15d');miniOval(kc,p.x-7*z,p.y-3*z,19*z,6*z,'#efc181');}
+ if(kitchenPhase===3&&!flipped&&!pancakePointer){miniEmoji(kc,'⬆️',x,y-Math.max(40,42*z),Math.max(20,26*z));}
  if(kitchenHappy){for(let i=0;i<8;i++){const f=(kitchenClock+i*.21)%1;kc.save();kc.globalAlpha=Math.sin(f*Math.PI);miniEmoji(kc,i%2?'💗':'✨',px+pw*(.15+.7*((i*7)%11)/11),py+ph*.4-f*h*.25,22);kc.restore();}}
 }
 drawHomeTiles();goHome();
