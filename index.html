@@ -238,6 +238,31 @@
 .seek-spot.revealed .seek-cover,.seek-spot.empty .seek-cover{display:none}
 #gardenBouquet{min-height:26px;text-align:center;font-size:20px;letter-spacing:3px;white-space:nowrap;overflow:hidden}
 @media(prefers-reduced-motion:reduce){.seek-cover{transition:none}}
+
+/* Garden plots must fit their actual height, not the screen width.
+   Percentage vertical margins previously used the wide plot's width. */
+#gardenScreen .activity-body{min-height:0}
+#gardenStage{min-height:0;flex:1 1 0}
+#gardenSky{flex:0 0 21%;min-height:28px}
+#gardenPlots{flex:1 1 0;min-height:0}
+.garden-plot{container-type:size;min-width:0;min-height:0;padding:0}
+.plot-plant{position:absolute;left:0;right:0;bottom:21%;margin:0;text-align:center;font-size:clamp(18px,5vh,44px);line-height:1.05;transform-origin:50% 100%}
+.plot-butterfly{top:6%;right:6%;font-size:clamp(13px,3vh,24px)}
+@supports (font-size: 1cqh){
+ .plot-plant{font-size:clamp(12px,min(54cqh,38cqw),76px)}
+ .plot-butterfly{font-size:clamp(11px,min(25cqh,19cqw),28px)}
+}
+@media (orientation:landscape) and (min-width:620px){
+ #gardenScreen .activity-body{flex-direction:row;align-items:stretch}
+ #gardenScreen .activity-controls{width:clamp(220px,32vw,355px);align-content:center;gap:6px}
+ #gardenStage{min-width:0;flex:1 1 0}
+ #gardenSky{flex-basis:22%}
+}
+@media (orientation:portrait) and (max-height:620px){
+ #gardenScreen .activity-controls{gap:4px}
+ #gardenSky{flex-basis:16%;min-height:26px}
+ #gardenBouquet{min-height:20px;font-size:16px}
+}
 </style>
 </head>
 <body><main id="game" aria-label="Unicorn World"><canvas id="scene" aria-hidden="true"></canvas><div class="hud"><div id="score" role="img" aria-label="0 of 10 stars"></div><button id="pause" aria-label="Pause game" hidden>Ⅱ</button></div><div id="worldName" aria-live="polite">🌼 Sunny Meadow</div><div id="hint">Tap anywhere to jump</div><div id="panel"><div class="card"><h1 id="title">🦄 Unicorn Dash</h1><p id="message">Jump over 10 little flowers!</p><div id="picker"><div class="unicorn-picker"><div class="label">Choose your unicorn</div><div class="choices" role="group" aria-label="Choose your unicorn"><button class="choice" type="button" data-unicorn="0" aria-pressed="true" aria-label="Pink unicorn"><canvas width="100" height="100"></canvas>Pink</button><button class="choice" type="button" data-unicorn="1" aria-pressed="false" aria-label="Lavender unicorn"><canvas width="100" height="100"></canvas>Lavender</button><button class="choice" type="button" data-unicorn="2" aria-pressed="false" aria-label="Rainbow unicorn"><canvas width="100" height="100"></canvas>Rainbow</button></div></div><div class="world-picker"><div class="label">Choose your world</div><div class="world-choices" role="group" aria-label="Choose your world"><button class="world-choice" type="button" aria-pressed="true" aria-label="Sunny Meadow"><span class="preview meadow" aria-hidden="true">🌼</span>Sunny Meadow</button><button class="world-choice" type="button" aria-pressed="false" aria-label="Candy Land"><span class="preview candy" aria-hidden="true">🍭</span>Candy Land</button><button class="world-choice" type="button" aria-pressed="false" aria-label="Rainbow Clouds"><span class="preview clouds" aria-hidden="true">🌈</span>Rainbow Clouds</button><button class="world-choice" type="button" aria-pressed="false" aria-label="Starry Night"><span class="preview night" aria-hidden="true">🌙</span>Starry Night</button></div></div></div><button id="action">Play!</button></div></div>
