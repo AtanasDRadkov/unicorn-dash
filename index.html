@@ -76,6 +76,50 @@
  .care-body{flex-direction:row}.care-tools{width:clamp(140px,28vw,220px);grid-template-columns:repeat(2,minmax(0,1fr));align-content:center}.care-tool:last-child{grid-column:span 2}.care-tool{padding:5px 2px}.tool-icon{font-size:31px}.care-head h1{font-size:25px}#careTip{font-size:13px}
 }
 @media(prefers-reduced-motion:reduce){.game-tile:active{transform:none}}
+
+/* Two new activities, using the same artwork and palette. */
+.ice-art{background:linear-gradient(155deg,#ffd9ed,#fff0c9)}
+.hide-art{background:linear-gradient(155deg,#d9eaf9,#e8f3d4)}
+.tile-big{display:grid;place-items:center;height:100%;font-size:clamp(52px,15vw,100px);filter:drop-shadow(0 5px 0 #fff9)}
+#iceScreen,#hideScreen{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;gap:8px;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:linear-gradient(155deg,#fce4f1,#fff2d6)}
+.mini-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0}
+.mini-head h1{font-size:clamp(20px,5vw,34px);margin:0;flex:1;text-align:center}
+.mini-button{min-height:44px;border:2px solid #c5a5d5;border-radius:14px;background:#fffaf7;color:#69467e;font:800 14px system-ui;padding:6px 12px;cursor:pointer}
+.mini-button.primary{background:#8058a0;color:white;border-color:#8058a0;box-shadow:0 3px 0 #5f4278}
+.mini-button:disabled{opacity:.5;cursor:default}
+#iceBody{display:flex;flex:1;min-height:0;gap:8px;flex-direction:column}
+#iceStage{flex:1;min-height:135px;position:relative;overflow:hidden;border:2px solid #fff;border-radius:24px;background:linear-gradient(#f8edff 0%,#fff0f3 72%,#f1d6bb 73%);}
+#iceCanvas{position:absolute;inset:0;width:100%;height:100%}
+#iceTip{position:absolute;bottom:6px;left:5px;right:5px;font-weight:800;text-align:center;font-size:clamp(13px,3vw,17px);color:#69467e;text-shadow:0 1px 0 white;pointer-events:none}
+#iceControls{flex-shrink:0;display:grid;gap:6px}
+.mini-label{font-size:12px;font-weight:800;margin:0 0 3px}
+.ingredient-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.ingredient-row.cones{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ingredient{display:grid;place-items:center;gap:2px;min-width:0;min-height:45px;padding:3px 1px;border:2px solid #e1cce9;background:#fffaf7;border-radius:12px;color:#69467e;font:700 10px system-ui;cursor:pointer;touch-action:none}
+.ingredient[aria-pressed=true]{background:#f2e3fc;border-color:#986ab4}
+.ingredient .scoop-dot{width:26px;height:26px;border-radius:50%;box-shadow:inset -4px -4px 0 #87557515,inset 3px 3px 0 #fff6;border:1px solid #87557533;pointer-events:none}
+.ingredient .topping-icon{font-size:25px;line-height:1.1;pointer-events:none}
+.ingredient .cone-dot{width:26px;height:29px;clip-path:polygon(0 0,100% 0,50% 100%);background-image:repeating-linear-gradient(45deg,transparent 0 6px,#865b3226 6px 8px),repeating-linear-gradient(-45deg,transparent 0 6px,#865b3226 6px 8px);pointer-events:none}
+.ice-actions{display:flex;gap:6px}.ice-actions .primary{flex:1}
+#iceDrag{position:fixed;z-index:10;pointer-events:none;transform:translate(-50%,-50%);font-size:42px;filter:drop-shadow(0 3px 2px #9976a855)}
+#hideScreen{background:linear-gradient(#dcefff,#f9efff 70%,#e4efda)}
+#hideHud{display:flex;justify-content:center;gap:8px;align-items:center;font-size:clamp(17px,5vw,26px);font-weight:800;flex-shrink:0}
+#hideStars{letter-spacing:3px;color:#d99b29;text-shadow:0 1px 0 #fff}
+#hideStage{position:relative;display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden;border:2px solid #fff;border-radius:24px;padding:8px;background:linear-gradient(#f9dcef,#fff0cf 62%,#b3c7aa 63%);}
+#hideGrid{position:relative;flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:7px;align-items:stretch}
+.seek-spot{border:0;background:#fff4;border-radius:20px;display:grid;place-items:center;font-size:clamp(30px,12vw,65px);line-height:1;cursor:pointer;min-width:0;min-height:0;box-shadow:inset 0 -3px 0 #fff4;touch-action:manipulation}
+.seek-spot.revealed{background:#ffffff9c;animation:seek-pop .35s ease-out}.seek-spot.empty{background:#fff2;opacity:.65}
+.seek-spot:disabled{cursor:default}
+@keyframes seek-pop{0%{transform:scale(.8)}50%{transform:scale(1.09)}100%{transform:scale(1)}}
+#hideTip{flex-shrink:0;text-align:center;font-weight:800;font-size:clamp(13px,3vw,17px);min-height:20px;margin:0;color:#69467e}
+.hide-actions{display:flex;justify-content:space-between;gap:8px;flex-shrink:0}.hide-actions button{flex:1}
+@media(orientation:landscape) and (max-height:550px){
+ #homeScreen .home-inner{width:min(100%,920px)}#homeScreen .game-tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#homeScreen .game-tile{font-size:clamp(13px,2.5vw,18px);padding:6px}#homeScreen .tile-art{height:clamp(80px,43vh,155px)}
+ #iceBody{flex-direction:row}#iceControls{width:clamp(280px,46vw,440px);align-content:center;gap:4px}.ingredient{min-height:39px}.ingredient .scoop-dot{width:21px;height:21px}.ingredient .cone-dot{height:23px}.ingredient .topping-icon{font-size:20px}.mini-label{font-size:11px}.mini-head h1{font-size:24px}#iceStage{min-height:0}
+ #hideGrid{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}.seek-spot{font-size:clamp(27px,9vh,53px)}
+}
+@media(orientation:portrait) and (max-height:620px){#homeScreen .tile-art{height:clamp(70px,20vh,120px)}#homeScreen .home-sub{margin-bottom:10px}#homeScreen .home-title{font-size:30px}.ingredient{min-height:38px}.ingredient .scoop-dot{width:19px;height:19px}.ingredient .cone-dot{height:20px}.ingredient .topping-icon{font-size:19px}#iceControls{gap:3px}.mini-label{margin-bottom:1px}}
+@media(prefers-reduced-motion:reduce){.seek-spot.revealed{animation:none}}
 </style>
 </head>
 <body><main id="game" aria-label="Unicorn World"><canvas id="scene" aria-hidden="true"></canvas><div class="hud"><div id="score" role="img" aria-label="0 of 10 stars"></div><button id="pause" aria-label="Pause game" hidden>Ⅱ</button></div><div id="worldName" aria-live="polite">🌼 Sunny Meadow</div><div id="hint">Tap anywhere to jump</div><div id="panel"><div class="card"><h1 id="title">🦄 Unicorn Dash</h1><p id="message">Jump over 10 little flowers!</p><div id="picker"><div class="unicorn-picker"><div class="label">Choose your unicorn</div><div class="choices" role="group" aria-label="Choose your unicorn"><button class="choice" type="button" data-unicorn="0" aria-pressed="true" aria-label="Pink unicorn"><canvas width="100" height="100"></canvas>Pink</button><button class="choice" type="button" data-unicorn="1" aria-pressed="false" aria-label="Lavender unicorn"><canvas width="100" height="100"></canvas>Lavender</button><button class="choice" type="button" data-unicorn="2" aria-pressed="false" aria-label="Rainbow unicorn"><canvas width="100" height="100"></canvas>Rainbow</button></div></div><div class="world-picker"><div class="label">Choose your world</div><div class="world-choices" role="group" aria-label="Choose your world"><button class="world-choice" type="button" aria-pressed="true" aria-label="Sunny Meadow"><span class="preview meadow" aria-hidden="true">🌼</span>Sunny Meadow</button><button class="world-choice" type="button" aria-pressed="false" aria-label="Candy Land"><span class="preview candy" aria-hidden="true">🍭</span>Candy Land</button><button class="world-choice" type="button" aria-pressed="false" aria-label="Rainbow Clouds"><span class="preview clouds" aria-hidden="true">🌈</span>Rainbow Clouds</button><button class="world-choice" type="button" aria-pressed="false" aria-label="Starry Night"><span class="preview night" aria-hidden="true">🌙</span>Starry Night</button></div></div></div><button id="action">Play!</button></div></div>
@@ -87,6 +131,8 @@
   <div class="game-tiles">
    <button class="game-tile" id="openDash" type="button"><span class="tile-art dash-art"><span class="sun"></span><canvas id="dashTile" width="220" height="160" aria-hidden="true"></canvas><span class="tile-icon">🌷</span></span>Unicorn Dash</button>
    <button class="game-tile" id="openCare" type="button"><span class="tile-art care-art"><canvas id="careTile" width="220" height="160" aria-hidden="true"></canvas><span class="tile-icon left">🫧</span><span class="tile-icon">💗</span></span>Unicorn Care</button>
+   <button class="game-tile" id="openIce" type="button"><span class="tile-art ice-art"><span class="tile-big">🍦</span><span class="tile-icon">🍓</span></span>Ice Cream</button>
+   <button class="game-tile" id="openHide" type="button"><span class="tile-art hide-art"><span class="tile-big">🌳</span><span class="tile-icon">🦋</span></span>Hide &amp; Seek</button>
   </div>
  </div>
 </section>
@@ -103,6 +149,21 @@
    <button class="care-tool" type="button" data-tool="pet" aria-pressed="true"><span class="tool-icon">💗</span>Pet</button>
   </div>
  </div><span id="careDrag" hidden aria-hidden="true"></span>
+</section>
+<section id="iceScreen" aria-label="Magical Ice Cream" hidden>
+<header class="mini-head"><button class="care-home" id="iceHome" type="button" aria-label="Back to home">⌂</button><h1>🍦 Ice Cream</h1><button id="iceColor" class="mini-button" type="button" aria-label="Change unicorn color">🦄</button></header>
+<div id="iceBody"><div id="iceStage"><canvas id="iceCanvas" role="img" aria-label="Unicorn and your ice cream"></canvas><div id="iceTip" aria-live="polite">Make a yummy ice cream!</div></div>
+<div id="iceControls"><div><p class="mini-label">Choose a cone</p><div class="ingredient-row cones" id="iceCones"></div></div>
+<div><p class="mini-label">Add scoops</p><div class="ingredient-row" id="iceFlavors"></div></div>
+<div><p class="mini-label">Add toppings</p><div class="ingredient-row" id="iceToppings"></div></div>
+<div class="ice-actions"><button class="mini-button" id="iceClear" type="button" aria-label="Start a new ice cream">↺ New</button><button class="mini-button primary" id="iceFeed" type="button" disabled>💗 Feed unicorn</button></div></div></div><span id="iceDrag" hidden aria-hidden="true"></span>
+</section>
+<section id="hideScreen" aria-label="Hide and Seek" hidden>
+<header class="mini-head"><button class="care-home" id="hideHome" type="button" aria-label="Back to home">⌂</button><h1>🦋 Hide &amp; Seek</h1></header>
+<div id="hideHud"><span id="hideWorld"></span><span id="hideStars" role="img" aria-label="0 of 5 friends found">☆☆☆☆☆</span></div>
+<div id="hideStage"><div id="hideGrid" role="group" aria-label="Hiding places"></div></div>
+<p id="hideTip" aria-live="polite">Tap the hiding places!</p>
+<div class="hide-actions"><button class="mini-button" id="hideChange" type="button">🌈 Change world</button><button class="mini-button primary" id="hideNew" type="button">↺ New round</button></div>
 </section>
 </main>
 <script>
@@ -137,7 +198,7 @@ function stop(){if(state!=='play')return;state='paused';show('Paused','Ready to 
 function jump(){if(state==='play'&&y<=0.01){vy=jumpSpeed;y=.01;}}
 action.addEventListener('click',()=>{if(state==='paused'){state='play';panel.hidden=true;pause.hidden=false;}else start();});pause.addEventListener('click',stop);
 game.addEventListener('pointerdown',e=>{if(e.target.closest('button')||state!=='play')return;e.preventDefault();jump();});
-window.addEventListener('keydown',e=>{if(state==='home'||state==='care')return;if(e.code==='Space'||e.code==='ArrowUp'){if(e.target&&e.target.closest&&e.target.closest('button')){return;}e.preventDefault();if(state==='play')jump();else action.click();}else if(e.code==='Escape')stop();});
+window.addEventListener('keydown',e=>{if(state==='home'||state==='care'||state==='ice'||state==='hide')return;if(e.code==='Space'||e.code==='ArrowUp'){if(e.target&&e.target.closest&&e.target.closest('button')){return;}e.preventDefault();if(state==='play')jump();else action.click();}else if(e.code==='Escape')stop();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
 const playerX=()=>Math.max(65,W*.18);
 function update(dt){clock+=dt;const speed=Math.max(125,Math.min(220,W*.35));distance+=speed*dt;since+=dt;if(since>2.0){since=0;obstacles.push({x:W+22,hit:false,passed:false});}if(y>0||vy>0){y+=vy*dt;vy-=gravity*dt;if(y<=0){y=0;vy=0;}}flash=Math.max(0,flash-dt);for(const o of obstacles){o.x-=speed*dt;const dx=o.x-playerX();if(!o.passed&&Math.abs(dx)<25&&y<26){if(!o.hit)flash=.22;o.hit=true;}if(!o.passed&&dx < -32){o.passed=true;if(!o.hit){points++;updateScore();if(points>=goal){beginWin();break;}}}}obstacles=obstacles.filter(o=>o.x>-35);}
@@ -249,7 +310,7 @@ function drawHomeTiles(){
  if(!unicornSprite.naturalWidth)return;
  ['dashTile','careTile'].forEach((id,i)=>{const cv=document.getElementById(id);if(!cv)return;const p=cv.getContext('2d'),s=variants[i?1:0]||unicornSprite;const ratio=Math.min(142/unicornSprite.naturalWidth,128/unicornSprite.naturalHeight),w=unicornSprite.naturalWidth*ratio,h=unicornSprite.naturalHeight*ratio;p.clearRect(0,0,220,160);p.drawImage(s,(220-w)/2,143-h,w,h);});
 }
-function goHome(){state='home';homeScreen.hidden=false;careScreen.hidden=true;dashHome.hidden=true;panel.hidden=true;pause.hidden=true;activeDrag=activeStroke=null;careDrag.hidden=true;}
+function goHome(){state='home';homeScreen.hidden=false;careScreen.hidden=true;iceScreen.hidden=true;hideScreen.hidden=true;iceDrag.hidden=true;iceDragging=null;dashHome.hidden=true;panel.hidden=true;pause.hidden=true;activeDrag=activeStroke=null;careDrag.hidden=true;}
 function openDashGame(){homeScreen.hidden=true;careScreen.hidden=true;dashHome.hidden=false;state='start';points=0;y=vy=clock=distance=since=flash=0;obstacles=[];trail=[];celebration=[];winTime=0;winPanel=false;updateScore();show('🦄 Unicorn Dash','Jump over 10 little flowers!','Play!');resize();}
 function syncCareColors(){colorButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)));}
 function openCareGame(){state='care';homeScreen.hidden=true;careScreen.hidden=false;dashHome.hidden=true;panel.hidden=true;pause.hidden=true;activeDrag=activeStroke=null;careDrag.hidden=true;careBubbles=[];careParticles=[];reaction=0;careClock=0;careLast=-10;chooseTool('pet');syncCareColors();resizeCare();}
@@ -311,7 +372,83 @@ function drawCare(){
  cp.textAlign='center';cp.textBaseline='middle';
  for(const p of careParticles){cp.save();cp.globalAlpha=Math.min(1,p.life/.3);cp.font=p.size+'px system-ui';cp.fillText(p.icon,p.x*cw,p.y*ch);cp.restore();}
 }
+
+/* Magical Ice Cream: tap or drag ingredients; no score or time limit. */
+const get=id=>document.getElementById(id);
+const iceScreen=get('iceScreen'),hideScreen=get('hideScreen'),iceCanvas=get('iceCanvas'),iceStage=get('iceStage'),iceTip=get('iceTip'),iceDrag=get('iceDrag'),iceFeed=get('iceFeed');
+const ic=iceCanvas.getContext('2d');
+const coneColors=[['Waffle','#d6a36d'],['Pink','#f1b3d2'],['Mint','#b6ddc9']];
+const flavorColors=[['Berry','#f5a5bf'],['Lemon','#ffe590'],['Blue','#a9c9f4'],['Mint','#bde5c8'],['Grape','#cbb1f5'],['Choco','#bd947e']];
+const toppingIcons=[['Sprinkles','✨'],['Cherry','🍒'],['Berry','🍓'],['Star','⭐'],['Heart','💗'],['Rainbow','🌈']];
+let iceCone=0,iceScoops=[],iceTops=[],iceTime=0,iceEating=0,iceHappy=0,iceDragging=null;
+const coneButtons=[],flavorButtons=[],topButtons=[];
+function ingredient(parent,entry,type,i){
+ const b=document.createElement('button'),sw=document.createElement('span');
+ b.type='button';b.className='ingredient';b.setAttribute('aria-label',entry[0]);sw.className=type==='cone'?'cone-dot':type==='scoop'?'scoop-dot':'topping-icon';
+ if(type==='top')sw.textContent=entry[1];else sw.style.backgroundColor=entry[1];
+ b.appendChild(sw);const lab=document.createElement('span');lab.textContent=entry[0];b.appendChild(lab);get(parent).appendChild(b);
+ const choose=()=>{if(state!=='ice'||iceEating>0)return;if(type==='cone'){iceCone=i;iceTip.textContent='A lovely cone!';}else if(type==='scoop'){if(iceScoops.length>=5){iceTip.textContent='Five scoops! Time for toppings or a new cone.';return;}iceScoops.push(i);iceTip.textContent='Yummy! Add another scoop!';}else{if(!iceScoops.length){iceTip.textContent='Add a scoop first!';return;}if(iceTops.length>=5)iceTops.shift();iceTops.push(i);iceTip.textContent='So pretty! ✨';}syncIce();};
+ let suppressClick=false;
+ b.addEventListener('click',()=>{if(suppressClick){suppressClick=false;return;}choose();});
+ b.addEventListener('pointerdown',e=>{if(state!=='ice'||iceEating>0)return;suppressClick=false;iceDragging={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false,button:b};b.setPointerCapture?.(e.pointerId);});
+ b.addEventListener('pointermove',e=>{const d=iceDragging;if(!d||d.button!==b||d.id!==e.pointerId)return;if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>9)d.moved=true;if(!d.moved)return;iceDrag.hidden=false;iceDrag.textContent=type==='top'?entry[1]:type==='cone'?'🍦':'●';iceDrag.style.color=type==='top'?'':entry[1];iceDrag.style.left=e.clientX+'px';iceDrag.style.top=e.clientY+'px';});
+ const end=e=>{const d=iceDragging;if(!d||d.button!==b||d.id!==e.pointerId)return;iceDragging=null;iceDrag.hidden=true;if(d.moved){suppressClick=true;const q=iceStage.getBoundingClientRect();if(e.type==='pointerup'&&e.clientX>=q.left&&e.clientX<=q.right&&e.clientY>=q.top&&e.clientY<=q.bottom)choose();}};
+ b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end);b.addEventListener('lostpointercapture',end);return b;
+}
+function syncIce(){coneButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===iceCone)));iceFeed.disabled=!iceScoops.length||iceEating>0;}
+function clearIce(){iceCone=0;iceScoops=[];iceTops=[];iceEating=iceHappy=0;iceTip.textContent='Make a yummy ice cream!';syncIce();}
+function openIceGame(){goHome();state='ice';homeScreen.hidden=true;iceScreen.hidden=false;clearIce();iceTime=0;drawIceGame();}
+coneColors.forEach((a,i)=>coneButtons.push(ingredient('iceCones',a,'cone',i)));
+flavorColors.forEach((a,i)=>flavorButtons.push(ingredient('iceFlavors',a,'scoop',i)));
+toppingIcons.forEach((a,i)=>topButtons.push(ingredient('iceToppings',a,'top',i)));
+get('iceClear').addEventListener('click',clearIce);
+get('iceFeed').addEventListener('click',()=>{if(!iceScoops.length||iceEating>0)return;iceEating=1;iceHappy=0;iceTip.textContent='Yummy! 💗';syncIce();});
+get('iceColor').addEventListener('click',()=>selectUnicorn((selected+1)%3));
+get('iceHome').addEventListener('click',goHome);get('openIce').addEventListener('click',openIceGame);
+function updateIce(dt){iceTime+=dt;if(iceEating>0){iceEating=Math.max(0,iceEating-dt);if(!iceEating){iceScoops=[];iceTops=[];iceHappy=2;iceTip.textContent='Your unicorn loved it! Make another! 💗';syncIce();}}else iceHappy=Math.max(0,iceHappy-dt);}
+function drawIceGame(){
+ const rect=iceStage.getBoundingClientRect(),w=rect.width,h=rect.height;if(w<2||h<2)return;
+ const dd=Math.min(devicePixelRatio||1,2),ww=Math.round(w*dd),hh=Math.round(h*dd);if(iceCanvas.width!==ww||iceCanvas.height!==hh){iceCanvas.width=ww;iceCanvas.height=hh;}
+ ic.setTransform(dd,0,0,dd,0,0);ic.clearRect(0,0,w,h);
+ const ratio=unicornSprite.naturalWidth?unicornSprite.naturalHeight/unicornSprite.naturalWidth:1;
+ const pw=Math.min(w*.44,h*.62/ratio,280),ph=pw*ratio,px=w*.06,py=h*.80-ph;
+ const oval=(x,y,rx,ry,col)=>{ic.fillStyle=col;ic.beginPath();ic.ellipse(x,y,rx,ry,0,0,Math.PI*2);ic.fill();};
+ oval(px+pw*.5,h*.80+4,pw*.35,5,'#9f759733');
+ if(unicornSprite.complete&&unicornSprite.naturalWidth){const bob=iceHappy&&!reduceMotion?Math.abs(Math.sin(iceTime*9))*7:0;ic.drawImage(variants[selected]||unicornSprite,px,py-bob,pw,ph);}
+ const size=Math.min(w*.16,h*.19,70),baseX=w*.73,baseY=h*.66;
+ const progress=iceEating>0?1-iceEating:0;
+ const x=baseX+(px+pw*.80-baseX)*progress,y=baseY+(py+ph*.45-baseY)*progress;
+ const z=1-progress*.80;
+ ic.save();ic.translate(x,y);ic.scale(size*z/40,size*z/40);
+ ic.fillStyle=coneColors[iceCone][1];ic.strokeStyle='#ae815d';ic.lineWidth=1.7;ic.beginPath();ic.moveTo(-25,0);ic.lineTo(25,0);ic.lineTo(0,54);ic.closePath();ic.fill();ic.stroke();ic.save();ic.clip();ic.strokeStyle='#94653e33';for(let a=-65;a<60;a+=10){ic.beginPath();ic.moveTo(a,0);ic.lineTo(a+54,54);ic.stroke();ic.beginPath();ic.moveTo(a,0);ic.lineTo(a-54,54);ic.stroke();}ic.restore();
+ for(let i=0;i<iceScoops.length;i++){const sy=-10-i*15;oval(0,sy,25,20,flavorColors[iceScoops[i]][1]);oval(-7,sy-7,8,4,'#ffffff70');}
+ ic.font='17px system-ui';ic.textAlign='center';ic.textBaseline='middle';
+ iceTops.forEach((t,i)=>{const yy=-12-Math.floor(i/3)*12-(iceScoops.length-1)*15;ic.fillText(toppingIcons[t][1],(i%3-1)*15,yy);});
+ ic.restore();
+ if(iceEating||iceHappy){ic.textAlign='center';ic.textBaseline='middle';ic.font=Math.max(18,Math.min(32,h*.1))+'px system-ui';for(let i=0;i<8;i++){const f=(iceTime*0.8+i*.27)%1;ic.save();ic.globalAlpha=Math.sin(Math.PI*f);ic.fillText(i%2?'💗':'✨',px+pw*(.2+.65*((i*13)%17)/17)+(i%2?1:-1)*f*20,py+ph*.35-f*h*.23);ic.restore();}}
+}
+/* Hide and seek: eight big visible hiding places, five randomly hidden friends. */
+const hideGrid=get('hideGrid'),hideStars=get('hideStars'),hideTip=get('hideTip'),hideStage=get('hideStage'),hideWorld=get('hideWorld');
+const hideThemes=[
+ {covers:['🌳','🌻','🍄','🌿','🌷','🌲','🌼','🪨'],friends:['🦋','🐞','🐝','🐸','🐰']},
+ {covers:['🍭','🧁','🍬','🍩','🍪','🍰','🍫','🎁'],friends:['🦋','🐰','🐱','🐻','🐥']},
+ {covers:['☁️','🌈','☁️','🌤️','☁️','🌟','☁️','🎈'],friends:['🦋','🐦','🐰','🐝','🐱']},
+ {covers:['🌙','🌲','⭐','🍄','☁️','🌳','🌟','🪨'],friends:['🦉','🦋','🐱','🐭','🐰']}
+];
+let hideIndex=0,hideFound=0,hideSpots=[];
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function updateHideStars(){hideStars.textContent='★'.repeat(hideFound)+'☆'.repeat(5-hideFound);hideStars.setAttribute('aria-label',hideFound+' of 5 friends found');}
+function newHideRound(){
+ const theme=hideThemes[hideIndex],w=worlds[hideIndex];hideFound=0;hideSpots=[];hideGrid.textContent='';hideWorld.textContent=w.name;hideStage.style.background='linear-gradient('+w.sky[0]+','+w.sky[1]+' 62%,'+w.hills[1]+' 63%)';hideTip.textContent='Tap the hiding places!';updateHideStars();
+ const hiddenFriends=shuffle([...theme.friends,null,null,null]),covers=shuffle([...theme.covers]);
+ covers.forEach((cover,i)=>{const b=document.createElement('button');b.type='button';b.className='seek-spot';b.textContent=cover;b.setAttribute('aria-label','Look behind hiding place '+(i+1));hideGrid.appendChild(b);const spot={button:b,friend:hiddenFriends[i],revealed:false};hideSpots.push(spot);
+ b.addEventListener('click',()=>{if(state!=='hide'||spot.revealed||hideFound===5)return;spot.revealed=true;b.disabled=true;if(spot.friend){hideFound++;b.textContent=spot.friend;b.classList.add('revealed');b.setAttribute('aria-label','Friend found');updateHideStars();hideTip.textContent=hideFound===5?'🎉 Yay! You found all five friends!':'You found a friend! 💗';if(hideFound===5)hideSpots.forEach(s=>s.button.disabled=true);}else{b.textContent='🌱';b.classList.add('empty');b.setAttribute('aria-label','Empty hiding place');hideTip.textContent='Nobody here. Try another!';}});
+ });
+}
+function openHideGame(){goHome();state='hide';homeScreen.hidden=true;hideScreen.hidden=false;hideIndex=worldIndex;newHideRound();}
+get('openHide').addEventListener('click',openHideGame);get('hideHome').addEventListener('click',goHome);
+get('hideNew').addEventListener('click',newHideRound);get('hideChange').addEventListener('click',()=>{hideIndex=(hideIndex+1)%worlds.length;newHideRound();});
 drawHomeTiles();goHome();
-function frame(t){const dt=last?Math.min(.035,(t-last)/1000):0;last=t;if(state==='care'){updateCare(dt);drawCare();}else if(state!=='home'){if(state==='play')update(dt);updateEffects(dt);draw();}requestAnimationFrame(frame);}requestAnimationFrame(frame);
+function frame(t){const dt=last?Math.min(.035,(t-last)/1000):0;last=t;if(state==='ice'){updateIce(dt);drawIceGame();}else if(state==='hide'){/* DOM-based, no continuous drawing */}else if(state==='care'){updateCare(dt);drawCare();}else if(state!=='home'){if(state==='play')update(dt);updateEffects(dt);draw();}requestAnimationFrame(frame);}requestAnimationFrame(frame);
 })();
 </script></body></html>
