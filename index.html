@@ -814,20 +814,26 @@ const kitchenScreen=get('kitchenScreen'),kitchenStage=get('kitchenStage'),kitche
 const kitchenIngredients=[['Egg','🥚'],['Milk','🥛'],['Flour','🌾']],kitchenToppings=[['Berries','🍓'],['Honey','🍯'],['Stars','⭐']];
 const recipeIcons=['🥚','🥣','🍳','🥞','🍓','💗'];
 const kitchenSteps=[];
-let kitchenPhase=0,kitchenAdded=[false,false,false],mixAmount=0,mixPointer=null,pancakePointer=null,kitchenPancakes=0,flipped=false,kitchenDecor=[],kitchenClock=0,kitchenHappy=0,kitchenFlip=0,kitchenSplash=0;
+let kitchenPhase=0,kitchenAdded=[false,false,false],mixAmount=0,mixPointer=null,pancakePointer=null,kitchenPancakes=0,flipped=false,kitchenDecor=[],kitchenClock=0,kitchenHappy=0,kitchenFlip=0,kitchenSplash=0,kitchenPour=0;
 recipeIcons.forEach((icon,i)=>{const s=document.createElement('span');s.className='kitchen-step';s.textContent=icon;s.setAttribute('aria-label','Recipe step '+(i+1));get('kitchenProgress').appendChild(s);kitchenSteps.push(s);});
 function kitchenButton(name,icon,fn,disabled=false,primary=false,drop=null){const b=makeMiniChoice(kitchenChoices,'kitchen-button'+(primary?' primary':''),name,icon,fn);b.disabled=disabled;if(drop&&!disabled)bindObjectDrag(b,icon,e=>{const p=kitchenPoint(e);if(insideStage(p)&&drop(p))fn();else kitchenTip.textContent='Try dropping it onto the cooking area!';});return b;}
 function syncKitchenProgress(){kitchenSteps.forEach((b,i)=>{b.classList.toggle('done',i<kitchenPhase);b.classList.toggle('current',i===kitchenPhase);});kitchenMeter.hidden=kitchenPhase!==1;kitchenMeterFill.style.width=Math.min(100,mixAmount/10*100)+'%';}
-function setKitchenPhase(i){kitchenPhase=i;mixPointer=null;pancakePointer=null;refreshKitchen();}
+function setKitchenPhase(i){kitchenPhase=i;mixPointer=null;pancakePointer=null;kitchenPour=0;refreshKitchen();}
 function refreshKitchen(){
  kitchenChoices.textContent='';syncKitchenProgress();
  if(kitchenPhase===0){kitchenTip.textContent='Drag eggs, milk and flour into the bowl!';kitchenIngredients.forEach((d,i)=>kitchenButton(kitchenAdded[i]?'✓ '+d[0]:d[0],d[1],()=>{if(kitchenAdded[i])return;kitchenAdded[i]=true;kitchenSplash=.55;sound('pop');if(kitchenAdded.every(Boolean))setKitchenPhase(1);else refreshKitchen();},kitchenAdded[i],false,nearPan));}
  else if(kitchenPhase===1){kitchenTip.textContent='Stir the batter! Draw circles or tap.';kitchenButton('Mix','🥄',()=>stirKitchen(2),false,true);}
- else if(kitchenPhase===2){kitchenTip.textContent='Drag the batter bowl onto the pan!';kitchenButton('Pour','🥣',()=>{flipped=false;kitchenSplash=.6;setKitchenPhase(3);sound('pop');},false,true,nearPan);if(kitchenPancakes>0)kitchenButton('Decorate','🍓',()=>setKitchenPhase(4));}
+ else if(kitchenPhase===2){kitchenTip.textContent=kitchenPour>0?'Pouring batter…':'Touch the bowl to pour!';kitchenButton('Pour','🥣',startKitchenPour,kitchenPour>0,true,nearPan);if(kitchenPancakes>0&&kitchenPour===0)kitchenButton('Decorate','🍓',()=>setKitchenPhase(4));}
  else if(kitchenPhase===3){kitchenTip.textContent=flipped?'Drag the pancake onto the plate!':'Swipe up on the pan to flip!';kitchenButton(flipped?'Plate':'Flip',flipped?'🍽️':'🍳',flipped?platePancake:flipPancake,false,true);}
  else if(kitchenPhase===4){kitchenTip.textContent='Drag toppings onto your pancakes!';kitchenToppings.forEach((d,i)=>kitchenButton(d[0],d[1],()=>{if(kitchenDecor.length>=9)kitchenDecor.shift();kitchenDecor.push(i);sound('sparkle');},false,false,nearPan));kitchenButton('Feed unicorn','💗',()=>{kitchenHappy=2.5;sound('yay');setKitchenPhase(5);},false,true);}
  else{kitchenTip.textContent='Your unicorn loved it! 💗';kitchenButton('Cook again','🥞',resetKitchen,false,true);}
 }
+function startKitchenPour(){
+ if(state!=='kitchen'||kitchenPhase!==2||kitchenPour>0)return;
+ if(reduceMotion){flipped=false;setKitchenPhase(3);sound('pop');return;}
+ kitchenPour=0.95;refreshKitchen();sound('pop');
+}
+function nearBatterBowl(p){const {panX,panY,z}=p.g;return closeTo(p,panX-10*z,panY-52*z,Math.max(46,45*z),Math.max(42,40*z));}
 function flipPancake(){if(state!=='kitchen'||kitchenPhase!==3||flipped)return;flipped=true;pancakePointer=null;kitchenFlip=reduceMotion?0:.65;sound('sparkle');refreshKitchen();}
 function platePancake(){if(state!=='kitchen'||kitchenPhase!==3||!flipped)return;pancakePointer=null;kitchenFlip=0;kitchenPancakes++;sound('pop');if(kitchenPancakes>=3)setKitchenPhase(4);else setKitchenPhase(2);}
 function kitchenGeometry(w,h){
@@ -845,6 +851,7 @@ get('openKitchen').addEventListener('click',openKitchenGame);get('kitchenHome').
 kitchenCanvas.addEventListener('pointerdown',e=>{
  if(state!=='kitchen'||mixPointer||pancakePointer)return;
  if(kitchenPhase===1){e.preventDefault();mixPointer={id:e.pointerId,x:e.clientX,y:e.clientY};kitchenCanvas.setPointerCapture?.(e.pointerId);stirKitchen(1);}
+ else if(kitchenPhase===2){const p=kitchenPoint(e);if(kitchenPour>0||!nearBatterBowl(p))return;e.preventDefault();startKitchenPour();}
  else if(kitchenPhase===3){const p=kitchenPoint(e);if(!nearPan(p))return;e.preventDefault();pancakePointer={id:e.pointerId,mode:flipped?'plate':'flip',x:p.x,y:p.y,startX:p.x,startY:p.y};kitchenCanvas.setPointerCapture?.(e.pointerId);}
 });
 kitchenCanvas.addEventListener('pointermove',e=>{
@@ -863,7 +870,7 @@ function endKitchenGesture(e){
  else if(d.mode==='plate'){if(nearPlate(p))platePancake();else kitchenTip.textContent='Try dragging it onto the plate!';}
 }
 kitchenCanvas.addEventListener('pointerup',endKitchenGesture);kitchenCanvas.addEventListener('pointercancel',endKitchenGesture);kitchenCanvas.addEventListener('lostpointercapture',endKitchenGesture);
-function updateKitchen(dt){kitchenClock+=dt;kitchenHappy=Math.max(0,kitchenHappy-dt);kitchenFlip=Math.max(0,kitchenFlip-dt);kitchenSplash=Math.max(0,kitchenSplash-dt);}
+function updateKitchen(dt){kitchenClock+=dt;kitchenHappy=Math.max(0,kitchenHappy-dt);kitchenFlip=Math.max(0,kitchenFlip-dt);kitchenSplash=Math.max(0,kitchenSplash-dt);if(kitchenPhase===2&&kitchenPour>0){kitchenPour=Math.max(0,kitchenPour-dt);if(kitchenPour===0){flipped=false;setKitchenPhase(3);}}}
 function drawKitchen(){
  const a=fitMiniCanvas(kitchenCanvas,kitchenStage,kc);if(!a)return;const {w,h}=a;
  const ratio=unicornSprite.naturalWidth?unicornSprite.naturalHeight/unicornSprite.naturalWidth:1,pw=Math.min(w*.41,h*.52/ratio,250),ph=pw*ratio,px=w*.045,py=h*.82-ph;
@@ -893,7 +900,24 @@ function drawKitchen(){
   kc.strokeStyle='#766579';kc.lineWidth=10;kc.lineCap='round';kc.beginPath();kc.moveTo(40,5);kc.lineTo(65,22);kc.stroke();
   miniOval(kc,0,12,51,19,'#62546b');miniOval(kc,0,4,49,18,'#a197ae');miniOval(kc,0,2,42,14,'#51465c');
   if(kitchenPhase===3&&pancakePointer?.mode!=='plate'){const lift=reduceMotion?0:Math.sin(kitchenFlip/.65*Math.PI)*40,ys=reduceMotion?1:Math.max(.12,Math.abs(Math.cos(kitchenFlip/.65*Math.PI*2)));miniOval(kc,0,-lift,35,12*ys,flipped?'#d8a15d':'#f2d1a0');miniOval(kc,-8,-lift-3,19,6*ys,flipped?'#efc181':'#fae5bf');}
-  if(kitchenPhase===2)miniEmoji(kc,'🥣',-10,-35,36);
+  if(kitchenPhase===2){
+   const t=kitchenPour>0?1-kitchenPour/.95:0;
+   const tilt=t>0?Math.min(1,t/.22,Math.max(0,(1-t)/.17)):0;
+   // The bowl is larger than the former emoji, with a visible filled rim.
+   // Batter flows from its lower-right lip to the pan as it tips.
+   if(t>0.13&&t<0.86){
+    const fill=Math.min(1,(t-.13)/.63);
+    miniOval(kc,0,2,35*fill,12*fill,'#f2d1a0');
+    miniOval(kc,-6,0,18*fill,5*fill,'#fae5bf');
+    kc.save();kc.strokeStyle='#f5dba5';kc.lineWidth=7;kc.lineCap='round';kc.beginPath();kc.moveTo(10,-35);kc.bezierCurveTo(14,-25,7,-12,0,0);kc.stroke();kc.restore();
+   }else if(t>=.86){miniOval(kc,0,2,35,12,'#f2d1a0');}
+   kc.save();kc.translate(-10,-52);kc.rotate(tilt*.92);
+   kc.beginPath();kc.moveTo(-32,-8);kc.bezierCurveTo(-29,17,-17,25,0,25);kc.bezierCurveTo(17,25,29,17,32,-8);kc.closePath();kc.fillStyle='#c7b2ed';kc.fill();kc.strokeStyle='#9778bd';kc.lineWidth=2;kc.stroke();
+   miniOval(kc,0,-8,32,10,'#e7d9f8');
+   if(t<.86)miniOval(kc,0,-7,27*Math.max(.15,1-t),7,'#f5dba5');
+   kc.restore();
+   if(kitchenPour===0)miniEmoji(kc,'⬇️',-10,-88,19);
+  }
 
  }else{
   miniOval(kc,0,23,57,13,'#d7bed9');miniOval(kc,0,20,53,11,'#fff9f8');
