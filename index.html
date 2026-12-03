@@ -182,7 +182,7 @@
    <button class="game-tile" id="openHide" type="button"><span class="tile-art hide-art"><span class="tile-big">🌳</span><span class="tile-icon">🦋</span></span>Hide &amp; Seek</button>
    <button class="game-tile" id="openDress" type="button"><span class="tile-art dress-art"><span class="tile-big">👑</span><span class="tile-icon">🎀</span></span>Dress-up</button>
    <button class="game-tile" id="openParty" type="button"><span class="tile-art party-art"><span class="tile-big">🎂</span><span class="tile-icon">🎈</span></span>Birthday Party</button>
-  </div><div class="audio-controls" aria-label="Audio settings"><button class="mini-button" id="soundToggle" type="button" aria-pressed="true">🔊 Sound on</button><button class="mini-button" id="voiceToggle" type="button" aria-pressed="false">💬 Voice off</button></div>
+  </div><div class="audio-controls" aria-label="Audio settings"><button class="mini-button" id="soundToggle" type="button" aria-pressed="false">🔇 Sound off</button></div>
  </div>
 </section>
 <section id="careScreen" aria-label="Unicorn Care" hidden>
@@ -254,15 +254,15 @@ function updateScore(){score.setAttribute('aria-label',points+' of '+goal+' star
 function show(t,m,b){title.textContent=t;message.textContent=m;action.textContent=b;picker.hidden=state==='paused';panel.hidden=false;pause.hidden=true;}
 function start(){if(state!=='start'&&state!=='win'&&state!=='paused')return;points=0;y=vy=distance=clock=since=flash=0;obstacles=[];trail=[];trailTimer=0;celebration=[];winTime=0;winPanel=false;updateScore();state='play';panel.hidden=true;pause.hidden=false;}
 function stop(){if(state!=='play')return;state='paused';show('Paused','Ready to keep going?','Resume');}
-function jump(){if(state==='play'&&y<=0.01){vy=jumpSpeed;y=.01;}}
+function jump(){if(state==='play'&&y<=0.01){vy=jumpSpeed;y=.01;sound('jump');}}
 action.addEventListener('click',()=>{if(state==='paused'){state='play';panel.hidden=true;pause.hidden=false;}else start();});pause.addEventListener('click',stop);
 game.addEventListener('pointerdown',e=>{if(e.target.closest('button')||state!=='play')return;e.preventDefault();jump();});
 window.addEventListener('keydown',e=>{if(state==='home'||state==='care'||state==='ice'||state==='hide'||state==='dress'||state==='party')return;if(e.code==='Space'||e.code==='ArrowUp'){if(e.target&&e.target.closest&&e.target.closest('button')){return;}e.preventDefault();if(state==='play')jump();else action.click();}else if(e.code==='Escape')stop();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
 const playerX=()=>Math.max(65,W*.18);
-function update(dt){clock+=dt;const speed=Math.max(125,Math.min(220,W*.35));distance+=speed*dt;since+=dt;if(since>2.0){since=0;obstacles.push({x:W+22,hit:false,passed:false});}if(y>0||vy>0){y+=vy*dt;vy-=gravity*dt;if(y<=0){y=0;vy=0;}}flash=Math.max(0,flash-dt);for(const o of obstacles){o.x-=speed*dt;const dx=o.x-playerX();if(!o.passed&&Math.abs(dx)<25&&y<26){if(!o.hit)flash=.22;o.hit=true;}if(!o.passed&&dx < -32){o.passed=true;if(!o.hit){points++;updateScore();if(points>=goal){beginWin();break;}}}}obstacles=obstacles.filter(o=>o.x>-35);}
+function update(dt){clock+=dt;const speed=Math.max(125,Math.min(220,W*.35));distance+=speed*dt;since+=dt;if(since>2.0){since=0;obstacles.push({x:W+22,hit:false,passed:false});}if(y>0||vy>0){y+=vy*dt;vy-=gravity*dt;if(y<=0){y=0;vy=0;}}flash=Math.max(0,flash-dt);for(const o of obstacles){o.x-=speed*dt;const dx=o.x-playerX();if(!o.passed&&Math.abs(dx)<25&&y<26){if(!o.hit)flash=.22;o.hit=true;}if(!o.passed&&dx < -32){o.passed=true;if(!o.hit){points++;updateScore();if(points>=goal){beginWin();break;}else sound('star');}}}obstacles=obstacles.filter(o=>o.x>-35);}
 function beginWin(){
-  state='win';pause.hidden=true;winTime=0;winPanel=false;y=vy=flash=0;
+  state='win';sound('yay');pause.hidden=true;winTime=0;winPanel=false;y=vy=flash=0;
   for(let i=0;i<(reduceMotion?25:100);i++){
     const a=Math.random()*Math.PI*2,s=55+Math.random()*155;
     celebration.push({x:W*(.12+.76*Math.random()),y:ground*(.22+.4*Math.random()),vx:Math.cos(a)*s,vy:-40-Math.random()*170,spin:(Math.random()-.5)*7,angle:Math.random()*6.28,size:3+Math.random()*5,color:rainbow[i%rainbow.length],life:2+Math.random()*1.5,star:i%4===0});
@@ -369,7 +369,7 @@ function drawHomeTiles(){
  if(!unicornSprite.naturalWidth)return;
  ['dashTile','careTile'].forEach((id,i)=>{const cv=document.getElementById(id);if(!cv)return;const p=cv.getContext('2d'),s=variants[i?1:0]||unicornSprite;const ratio=Math.min(142/unicornSprite.naturalWidth,128/unicornSprite.naturalHeight),w=unicornSprite.naturalWidth*ratio,h=unicornSprite.naturalHeight*ratio;p.clearRect(0,0,220,160);p.drawImage(s,(220-w)/2,143-h,w,h);});
 }
-function goHome(){state='home';homeScreen.hidden=false;careScreen.hidden=true;iceScreen.hidden=true;hideScreen.hidden=true;dressScreen.hidden=true;partyScreen.hidden=true;stopVoice();iceDrag.hidden=true;iceDragging=null;dashHome.hidden=true;panel.hidden=true;pause.hidden=true;activeDrag=activeStroke=null;careDrag.hidden=true;}
+function goHome(){state='home';homeScreen.hidden=false;careScreen.hidden=true;iceScreen.hidden=true;hideScreen.hidden=true;dressScreen.hidden=true;partyScreen.hidden=true;iceDrag.hidden=true;iceDragging=null;dashHome.hidden=true;panel.hidden=true;pause.hidden=true;activeDrag=activeStroke=null;careDrag.hidden=true;}
 function openDashGame(){homeScreen.hidden=true;careScreen.hidden=true;dashHome.hidden=false;state='start';points=0;y=vy=clock=distance=since=flash=0;obstacles=[];trail=[];celebration=[];winTime=0;winPanel=false;updateScore();show('🦄 Unicorn Dash','Jump over 10 little flowers!','Play!');resize();}
 function syncCareColors(){colorButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)));}
 function openCareGame(){state='care';homeScreen.hidden=true;careScreen.hidden=false;dashHome.hidden=true;panel.hidden=true;pause.hidden=true;activeDrag=activeStroke=null;careDrag.hidden=true;careBubbles=[];careParticles=[];reaction=0;careClock=0;careLast=-10;chooseTool('pet');syncCareColors();resizeCare();}
@@ -396,7 +396,7 @@ function careBurst(x,y,icons,n=5){for(let i=0;i<n;i++)careParticles.push({x:x/cw
 function useCare(p,force=false){
  if(state!=='care'||!inPet(p))return false;
  if(!force&&careClock-careLast<(careTool==='feed'?.35:.12))return false;
- careLast=careClock;const b=petLayout(),u=Math.max(.06,Math.min(.94,(p.x-b.x)/b.w)),v=Math.max(.08,Math.min(.92,(p.y-b.y)/b.h));reaction=.55;
+ careLast=careClock;const b=petLayout(),u=Math.max(.06,Math.min(.94,(p.x-b.x)/b.w)),v=Math.max(.08,Math.min(.92,(p.y-b.y)/b.h));reaction=.55;sound(careTool==='soap'||careTool==='rinse'?'pop':'sparkle');
  if(careTool==='soap'){
   for(let i=0;i<4;i++)careBubbles.push({u:Math.max(.03,Math.min(.97,u+(Math.random()-.5)*.2)),v:Math.max(.03,Math.min(.97,v+(Math.random()-.5)*.2)),r:.024+Math.random()*.047,phase:Math.random()*6.28});
   if(careBubbles.length>60)careBubbles.splice(0,careBubbles.length-60);careBurst(p.x,p.y,['🫧','✧'],2);careTip.textContent='Bubbly! 🫧';
@@ -446,7 +446,7 @@ function ingredient(parent,entry,type,i){
  b.type='button';b.className='ingredient';b.setAttribute('aria-label',entry[0]);sw.className=type==='cone'?'cone-dot':type==='scoop'?'scoop-dot':'topping-icon';
  if(type==='top')sw.textContent=entry[1];else sw.style.backgroundColor=entry[1];
  b.appendChild(sw);const lab=document.createElement('span');lab.textContent=entry[0];b.appendChild(lab);get(parent).appendChild(b);
- const choose=()=>{if(state!=='ice'||iceEating>0)return;if(type==='cone'){iceCone=i;iceTip.textContent='A lovely cone!';}else if(type==='scoop'){if(iceScoops.length>=5){iceTip.textContent='Five scoops! Time for toppings or a new cone.';return;}iceScoops.push(i);iceTip.textContent='Yummy! Add another scoop!';}else{if(!iceScoops.length){iceTip.textContent='Add a scoop first!';return;}if(iceTops.length>=5)iceTops.shift();iceTops.push(i);iceTip.textContent='So pretty! ✨';}syncIce();};
+ const choose=()=>{if(state!=='ice'||iceEating>0)return;if(type==='cone'){iceCone=i;iceTip.textContent='A lovely cone!';}else if(type==='scoop'){if(iceScoops.length>=5){iceTip.textContent='Five scoops! Time for toppings or a new cone.';return;}iceScoops.push(i);sound('pop');iceTip.textContent='Yummy! Add another scoop!';}else{if(!iceScoops.length){iceTip.textContent='Add a scoop first!';return;}if(iceTops.length>=5)iceTops.shift();iceTops.push(i);sound('sparkle');iceTip.textContent='So pretty! ✨';}syncIce();};
  let suppressClick=false;
  b.addEventListener('click',()=>{if(suppressClick){suppressClick=false;return;}choose();});
  b.addEventListener('pointerdown',e=>{if(state!=='ice'||iceEating>0)return;suppressClick=false;iceDragging={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false,button:b};b.setPointerCapture?.(e.pointerId);});
@@ -464,7 +464,7 @@ get('iceClear').addEventListener('click',clearIce);
 get('iceFeed').addEventListener('click',()=>{if(!iceScoops.length||iceEating>0)return;iceEating=1;iceHappy=0;iceTip.textContent='Yummy! 💗';syncIce();});
 get('iceColor').addEventListener('click',()=>selectUnicorn((selected+1)%3));
 get('iceHome').addEventListener('click',goHome);get('openIce').addEventListener('click',openIceGame);
-function updateIce(dt){iceTime+=dt;if(iceEating>0){iceEating=Math.max(0,iceEating-dt);if(!iceEating){iceScoops=[];iceTops=[];iceHappy=2;iceTip.textContent='Your unicorn loved it! Make another! 💗';syncIce();}}else iceHappy=Math.max(0,iceHappy-dt);}
+function updateIce(dt){iceTime+=dt;if(iceEating>0){iceEating=Math.max(0,iceEating-dt);if(!iceEating){iceScoops=[];iceTops=[];iceHappy=2;sound('star');iceTip.textContent='Your unicorn loved it! Make another! 💗';syncIce();}}else iceHappy=Math.max(0,iceHappy-dt);}
 function drawIceGame(){
  const rect=iceStage.getBoundingClientRect(),w=rect.width,h=rect.height;if(w<2||h<2)return;
  const dd=Math.min(devicePixelRatio||1,2),ww=Math.round(w*dd),hh=Math.round(h*dd);if(iceCanvas.width!==ww||iceCanvas.height!==hh){iceCanvas.width=ww;iceCanvas.height=hh;}
@@ -501,34 +501,42 @@ function newHideRound(){
  const theme=hideThemes[hideIndex],w=worlds[hideIndex];hideFound=0;hideSpots=[];hideGrid.textContent='';hideWorld.textContent=w.name;hideStage.style.background='linear-gradient('+w.sky[0]+','+w.sky[1]+' 62%,'+w.hills[1]+' 63%)';hideTip.textContent='Tap the hiding places!';updateHideStars();
  const hiddenFriends=shuffle([...theme.friends,null,null,null]),covers=shuffle([...theme.covers]);
  covers.forEach((cover,i)=>{const b=document.createElement('button');b.type='button';b.className='seek-spot';b.textContent=cover;b.setAttribute('aria-label','Look behind hiding place '+(i+1));hideGrid.appendChild(b);const spot={button:b,friend:hiddenFriends[i],revealed:false};hideSpots.push(spot);
- b.addEventListener('click',()=>{if(state!=='hide'||spot.revealed||hideFound===5)return;spot.revealed=true;b.disabled=true;if(spot.friend){hideFound++;b.textContent=spot.friend;b.classList.add('revealed');b.setAttribute('aria-label','Friend found');updateHideStars();hideTip.textContent=hideFound===5?'🎉 Yay! You found all five friends!':'You found a friend! 💗';if(hideFound===5)hideSpots.forEach(s=>s.button.disabled=true);}else{b.textContent='🌱';b.classList.add('empty');b.setAttribute('aria-label','Empty hiding place');hideTip.textContent='Nobody here. Try another!';}});
+ b.addEventListener('click',()=>{if(state!=='hide'||spot.revealed||hideFound===5)return;spot.revealed=true;b.disabled=true;if(spot.friend){hideFound++;sound(hideFound===5?'yay':'star');b.textContent=spot.friend;b.classList.add('revealed');b.setAttribute('aria-label','Friend found');updateHideStars();hideTip.textContent=hideFound===5?'🎉 Yay! You found all five friends!':'You found a friend! 💗';if(hideFound===5)hideSpots.forEach(s=>s.button.disabled=true);}else{b.textContent='🌱';b.classList.add('empty');b.setAttribute('aria-label','Empty hiding place');hideTip.textContent='Nobody here. Try another!';}});
  });
 }
 function openHideGame(){goHome();state='hide';homeScreen.hidden=true;hideScreen.hidden=false;hideIndex=worldIndex;newHideRound();}
 get('openHide').addEventListener('click',openHideGame);get('hideHome').addEventListener('click',goHome);
 get('hideNew').addEventListener('click',newHideRound);get('hideChange').addEventListener('click',()=>{hideIndex=(hideIndex+1)%worlds.length;newHideRound();});
 
-/* Optional, locally generated audio; never require a microphone or network. */
-let soundEnabled=true,voiceEnabled=false,audioCtx=null,lastSound=-1000;
-try{soundEnabled=localStorage.getItem('uw-sounds')!=='off';voiceEnabled=localStorage.getItem('uw-voice')==='on';}catch(e){}
-const soundToggle=get('soundToggle'),voiceToggle=get('voiceToggle');
-const voiceAvailable=typeof window.speechSynthesis!=='undefined'&&typeof SpeechSynthesisUtterance!=='undefined';
-if(!voiceAvailable)voiceEnabled=false;
-function stopVoice(){try{if(voiceAvailable)window.speechSynthesis.cancel();}catch(e){}}
-function speak(s){if(!voiceEnabled||!voiceAvailable)return;try{stopVoice();const u=new SpeechSynthesisUtterance(s);u.lang='en-US';u.rate=.85;u.pitch=1.12;window.speechSynthesis.speak(u);}catch(e){}}
-function sound(kind='tap'){
+/* Quiet, opt-in sound effects. No synthesized narration. */
+let soundEnabled=false,audioCtx=null,audioMaster=null,lastSound=-1000;
+try{soundEnabled=localStorage.getItem('uw-soft-sounds-v2')==='on';}catch(e){}
+try{window.speechSynthesis?.cancel();}catch(e){}
+const soundToggle=get('soundToggle');
+function setupAudio(){
+ const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
+ if(!audioCtx){audioCtx=new AC();audioMaster=audioCtx.createGain();audioMaster.gain.value=soundEnabled?.7:0;audioMaster.connect(audioCtx.destination);}
+ if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});return true;
+}
+function sound(kind){
  if(!soundEnabled)return;
- try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!audioCtx)audioCtx=new AC();if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});const t=audioCtx.currentTime;if(t-lastSound<.055)return;lastSound=t;
- const notes=kind==='yay'?[523.25,659.25,783.99]:kind==='star'?[659.25,880]:[523.25];
- notes.forEach((f,i)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain(),at=t+i*.09;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(.035,at+.015);g.gain.exponentialRampToValueAtTime(.0001,at+.15);o.connect(g);g.connect(audioCtx.destination);o.start(at);o.stop(at+.17);});
+ try{
+ if(!setupAudio())return;
+ const t=audioCtx.currentTime;if(t-lastSound<.17&&kind!=='yay')return;lastSound=t;
+ // Rounded envelopes and soft harmonics, rather than abrupt electronic beeps.
+ function note(at,f,end,amp,decay,harmonics){
+  harmonics.forEach(([ratio,level])=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.setValueAtTime(f*ratio,at);if(end!==f)o.frequency.exponentialRampToValueAtTime(end*ratio,at+decay*.65);g.gain.setValueAtTime(.0001,at);g.gain.linearRampToValueAtTime(amp*level,at+.012);g.gain.exponentialRampToValueAtTime(.0001,at+decay);o.connect(g);g.connect(audioMaster);o.start(at);o.stop(at+decay+.025);});
+ }
+ const soft=[[1,1],[2,.15],[3,.035]],bell=[[1,1],[2.01,.11],[3.98,.025]];
+ if(kind==='pop')note(t,310,155,.028,.115,soft);
+ else if(kind==='jump')note(t,220,330,.019,.17,soft);
+ else if(kind==='star'){note(t,587.33,587.33,.024,.42,bell);note(t+.095,783.99,783.99,.019,.48,bell);}
+ else if(kind==='yay'){[392,493.88,587.33,783.99].forEach((f,i)=>note(t+i*.12,f,f,.024,.65,bell));}
+ else if(kind==='sparkle'){note(t,523.25,523.25,.022,.31,bell);note(t+.08,659.25,659.25,.013,.37,bell);}
  }catch(e){}
 }
-function syncAudio(){soundToggle.textContent=soundEnabled?'🔊 Sound on':'🔇 Sound off';soundToggle.setAttribute('aria-pressed',String(soundEnabled));voiceToggle.textContent=voiceAvailable?(voiceEnabled?'🗣 Voice on':'💬 Voice off'):'Voice unavailable';voiceToggle.disabled=!voiceAvailable;voiceToggle.setAttribute('aria-pressed',String(voiceEnabled));}
-soundToggle.addEventListener('click',()=>{soundEnabled=!soundEnabled;try{localStorage.setItem('uw-sounds',soundEnabled?'on':'off');}catch(e){}syncAudio();});
-voiceToggle.addEventListener('click',()=>{voiceEnabled=!voiceEnabled;try{localStorage.setItem('uw-voice',voiceEnabled?'on':'off');}catch(e){}syncAudio();if(voiceEnabled)speak('Choose an adventure!');else stopVoice();});
-const instructions={openDash:'Choose your unicorn and world. Tap play, then tap to jump over flowers.',openCare:'Choose a tool and touch your unicorn to feed, wash, brush or pet it.',openIce:'Choose a cone, add scoops and toppings, then feed your unicorn.',openHide:'Tap the hiding places to find five little friends.',openDress:'Choose a hat, bow, necklace or magic wings. Make your unicorn beautiful!',openParty:'Tap the balloons to make them bigger. Decorate the cake, light the candles, then blow them out!'};
-document.addEventListener('click',e=>{const b=e.target?.closest?.('button');if(!b||b.disabled)return;if(b.id!=='soundToggle'&&b.id!=='voiceToggle')sound();if(instructions[b.id])speak(instructions[b.id]);});
-game.addEventListener('pointerdown',e=>{if(state==='play'&&!e.target?.closest?.('button'))sound('star');});
+function syncAudio(){soundToggle.textContent=soundEnabled?'🔊 Sound on':'🔇 Sound off';soundToggle.setAttribute('aria-pressed',String(soundEnabled));if(audioMaster)audioMaster.gain.value=soundEnabled?.7:0;}
+soundToggle.addEventListener('click',()=>{soundEnabled=!soundEnabled;try{localStorage.setItem('uw-soft-sounds-v2',soundEnabled?'on':'off');}catch(e){}syncAudio();if(soundEnabled)sound('sparkle');});
 syncAudio();
 
 /* Dress-up: independent accessory slots, shared unicorn color. */
@@ -544,7 +552,7 @@ const dressTabs=[],dressOptions=get('dressOptions');
 function makeMiniChoice(parent,klass,name,icon,handler){const b=document.createElement('button'),s=document.createElement('span'),l=document.createElement('span');b.type='button';b.className=klass;b.setAttribute('aria-label',name);s.className='accessory-icon';s.textContent=icon;l.textContent=name;b.appendChild(s);b.appendChild(l);parent.appendChild(b);b.addEventListener('click',handler);return b;}
 function refreshDress(){
  dressTabs.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===dressTab)));
- dressOptions.textContent='';dressGroups[dressTab].options.forEach((o,i)=>{const b=makeMiniChoice(dressOptions,'accessory-option',o[0],o[1],()=>{dressItems[dressTab]=i;dressTip.textContent=i?'Lovely choice! 💗':'Try another accessory!';refreshDress();});b.setAttribute('aria-pressed',String(dressItems[dressTab]===i));});
+ dressOptions.textContent='';dressGroups[dressTab].options.forEach((o,i)=>{const b=makeMiniChoice(dressOptions,'accessory-option',o[0],o[1],()=>{dressItems[dressTab]=i;if(i)sound('sparkle');dressTip.textContent=i?'Lovely choice! 💗':'Try another accessory!';refreshDress();});b.setAttribute('aria-pressed',String(dressItems[dressTab]===i));});
 }
 dressGroups.forEach((g,i)=>dressTabs.push(makeMiniChoice(get('dressTabs'),'accessory-tab',g.name,g.icon,()=>{dressTab=i;refreshDress();})));
 function resetDress(){dressItems=[0,0,0,0];dressTab=0;dressHappy=0;dressTip.textContent='Make your unicorn magical!';refreshDress();}
@@ -582,11 +590,11 @@ function syncParty(){
 }
 frosting.forEach((o,i)=>{const b=document.createElement('button'),s=document.createElement('span'),l=document.createElement('span');b.type='button';b.className='party-option';s.className='frost-dot';s.style.backgroundColor=o[1];l.textContent=o[0];b.appendChild(s);b.appendChild(l);get('partyFrosting').appendChild(b);b.addEventListener('click',()=>{partyFrost=i;partyTip.textContent='Pretty frosting!';syncParty();});frostButtons.push(b);});
 partyDecor.forEach((o,i)=>makeMiniChoice(get('partyToppings'),'party-option',o[0],o[1],()=>{if(partyDecorations.length>=10)partyDecorations.shift();partyDecorations.push(i);partyTip.textContent='What a yummy cake!';}));
-balloonColors.forEach((col,i)=>{const b=document.createElement('button'),shape=document.createElement('span');b.type='button';b.className='balloon-button';shape.className='balloon-shape';shape.style.backgroundColor=col;b.appendChild(shape);get('partyBalloons').appendChild(b);b.addEventListener('click',()=>{balloonLevels[i]=Math.min(3,balloonLevels[i]+1);partyTip.textContent=balloonLevels.every(v=>v===3)?'All balloons are ready! 🎈':'Tap to make balloons bigger!';syncParty();});balloonButtons.push({button:b,shape});});
-for(let i=0;i<3;i++){const b=document.createElement('button');b.type='button';b.className='mini-button';b.style.margin='0 3px';get('candleButtons').appendChild(b);b.addEventListener('click',()=>{litCandles[i]=!litCandles[i];partyTip.textContent=litCandles.every(Boolean)?'Make a wish! Blow out the candles!':'Light the birthday candles!';syncParty();});candleBtns.push(b);}
+balloonColors.forEach((col,i)=>{const b=document.createElement('button'),shape=document.createElement('span');b.type='button';b.className='balloon-button';shape.className='balloon-shape';shape.style.backgroundColor=col;b.appendChild(shape);get('partyBalloons').appendChild(b);b.addEventListener('click',()=>{if(balloonLevels[i]<3)sound('pop');balloonLevels[i]=Math.min(3,balloonLevels[i]+1);partyTip.textContent=balloonLevels.every(v=>v===3)?'All balloons are ready! 🎈':'Tap to make balloons bigger!';syncParty();});balloonButtons.push({button:b,shape});});
+for(let i=0;i<3;i++){const b=document.createElement('button');b.type='button';b.className='mini-button';b.style.margin='0 3px';get('candleButtons').appendChild(b);b.addEventListener('click',()=>{litCandles[i]=!litCandles[i];if(litCandles[i])sound('sparkle');partyTip.textContent=litCandles.every(Boolean)?'Make a wish! Blow out the candles!':'Light the birthday candles!';syncParty();});candleBtns.push(b);}
 function resetParty(){partyFrost=0;partyDecorations=[];balloonLevels=[0,0,0];litCandles=[false,false,false];partyHappy=0;partyConfetti.textContent='';partyTip.textContent='Tap balloons and decorate your cake!';syncParty();}
 function openPartyGame(){goHome();state='party';homeScreen.hidden=true;partyScreen.hidden=false;resetParty();drawParty();}
-function blowCandles(){if(!litCandles.some(Boolean))return;litCandles=[false,false,false];partyHappy=2.4;partyTip.textContent='🎉 Happy birthday, unicorn!';partyConfetti.textContent='';if(!reduceMotion){for(let i=0;i<16;i++){const s=document.createElement('span');s.textContent=['✨','🎉','💗','⭐'][i%4];s.style.left=(5+(i*17)%90)+'%';s.style.animationDelay=(i%5)*.06+'s';partyConfetti.appendChild(s);}}syncParty();sound('yay');speak('Happy birthday, unicorn!');}
+function blowCandles(){if(!litCandles.some(Boolean))return;litCandles=[false,false,false];partyHappy=2.4;partyTip.textContent='🎉 Happy birthday, unicorn!';partyConfetti.textContent='';if(!reduceMotion){for(let i=0;i<16;i++){const s=document.createElement('span');s.textContent=['✨','🎉','💗','⭐'][i%4];s.style.left=(5+(i*17)%90)+'%';s.style.animationDelay=(i%5)*.06+'s';partyConfetti.appendChild(s);}}syncParty();sound('yay');}
 get('openParty').addEventListener('click',openPartyGame);get('partyHome').addEventListener('click',goHome);get('partyColor').addEventListener('click',()=>selectUnicorn((selected+1)%3));get('partyReset').addEventListener('click',resetParty);partyBlow.addEventListener('click',blowCandles);
 function drawParty(){
  const a=fitMiniCanvas(partyCanvas,partyStage,pc);if(!a)return;const {w,h}=a,ratio=unicornSprite.naturalWidth?unicornSprite.naturalHeight/unicornSprite.naturalWidth:1;
