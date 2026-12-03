@@ -227,6 +227,17 @@
 }
 @media(orientation:portrait) and (max-height:620px){#homeScreen .tile-art{height:clamp(40px,10dvh,65px)}#homeScreen .tile-big{font-size:34px}#homeScreen .game-tile{padding:3px;font-size:12px}#homeScreen .tile-icon{font-size:20px}#homeScreen .home-title{font-size:24px}.garden-tool,.seed-button,.kitchen-button{min-height:40px;padding:3px 1px}.garden-tool .accessory-icon,.seed-button .accessory-icon,.kitchen-button .accessory-icon{font-size:22px}}
 @media(prefers-reduced-motion:reduce){.garden-plot[data-step] .plot-plant,.plot-butterfly{animation:none}#kitchenMeterFill{transition:none}}
+
+/* Shared tactile interactions */
+#touchGhost{position:fixed;z-index:20;pointer-events:none;transform:translate(-50%,-50%);font-size:42px;filter:drop-shadow(0 3px 3px #956eaa55)}
+.accessory-option,.party-option,.kitchen-button,.seed-button,.garden-tool,.seek-spot,#iceCanvas,#partyCanvas{touch-action:none}
+#partyCanvas{pointer-events:auto}
+.seek-spot{position:relative;overflow:hidden}
+.seek-cover{position:absolute;inset:0;display:grid;place-items:center;background:inherit;transition:transform .14s ease-out;pointer-events:none}
+.seek-friend{pointer-events:none}
+.seek-spot.revealed .seek-cover,.seek-spot.empty .seek-cover{display:none}
+#gardenBouquet{min-height:26px;text-align:center;font-size:20px;letter-spacing:3px;white-space:nowrap;overflow:hidden}
+@media(prefers-reduced-motion:reduce){.seek-cover{transition:none}}
 </style>
 </head>
 <body><main id="game" aria-label="Unicorn World"><canvas id="scene" aria-hidden="true"></canvas><div class="hud"><div id="score" role="img" aria-label="0 of 10 stars"></div><button id="pause" aria-label="Pause game" hidden>Ⅱ</button></div><div id="worldName" aria-live="polite">🌼 Sunny Meadow</div><div id="hint">Tap anywhere to jump</div><div id="panel"><div class="card"><h1 id="title">🦄 Unicorn Dash</h1><p id="message">Jump over 10 little flowers!</p><div id="picker"><div class="unicorn-picker"><div class="label">Choose your unicorn</div><div class="choices" role="group" aria-label="Choose your unicorn"><button class="choice" type="button" data-unicorn="0" aria-pressed="true" aria-label="Pink unicorn"><canvas width="100" height="100"></canvas>Pink</button><button class="choice" type="button" data-unicorn="1" aria-pressed="false" aria-label="Lavender unicorn"><canvas width="100" height="100"></canvas>Lavender</button><button class="choice" type="button" data-unicorn="2" aria-pressed="false" aria-label="Rainbow unicorn"><canvas width="100" height="100"></canvas>Rainbow</button></div></div><div class="world-picker"><div class="label">Choose your world</div><div class="world-choices" role="group" aria-label="Choose your world"><button class="world-choice" type="button" aria-pressed="true" aria-label="Sunny Meadow"><span class="preview meadow" aria-hidden="true">🌼</span>Sunny Meadow</button><button class="world-choice" type="button" aria-pressed="false" aria-label="Candy Land"><span class="preview candy" aria-hidden="true">🍭</span>Candy Land</button><button class="world-choice" type="button" aria-pressed="false" aria-label="Rainbow Clouds"><span class="preview clouds" aria-hidden="true">🌈</span>Rainbow Clouds</button><button class="world-choice" type="button" aria-pressed="false" aria-label="Starry Night"><span class="preview night" aria-hidden="true">🌙</span>Starry Night</button></div></div></div><button id="action">Play!</button></div></div>
@@ -289,14 +300,14 @@
 <section id="gardenScreen" aria-label="Magical Garden" hidden>
 <header class="mini-head"><button class="care-home" id="gardenHome" type="button" aria-label="Back to home">⌂</button><h1>🌷 Magical Garden</h1><button class="mini-button" id="gardenColor" type="button" aria-label="Change unicorn color">🦄</button></header>
 <div class="activity-body"><div class="activity-stage" id="gardenStage"><div id="gardenSky"><canvas id="gardenUnicorn" aria-hidden="true"></canvas><span class="garden-cloud">☁️</span><span class="garden-sun">☀️</span></div><div id="gardenPlots" role="group" aria-label="Six garden plots"></div></div>
-<div class="activity-controls"><p id="gardenTip" aria-live="polite">Dig a little hole!</p><div id="gardenTools" role="group" aria-label="Gardening tools"></div><p class="mini-label">Choose a flower</p><div id="gardenSeeds" role="group" aria-label="Flower seeds"></div><button class="mini-button" id="gardenReset" type="button">↺ New garden</button></div></div><span id="gardenDrag" hidden aria-hidden="true"></span>
+<div class="activity-controls"><p id="gardenTip" aria-live="polite">Dig a little hole!</p><div id="gardenTools" role="group" aria-label="Gardening tools"></div><p class="mini-label">Choose a flower</p><div id="gardenSeeds" role="group" aria-label="Flower seeds"></div><div id="gardenBouquet" aria-label="Flowers picked">🧺</div><button class="mini-button" id="gardenReset" type="button">↺ New garden</button></div></div><span id="gardenDrag" hidden aria-hidden="true"></span>
 </section>
 <section id="kitchenScreen" aria-label="Unicorn Kitchen" hidden>
 <header class="mini-head"><button class="care-home" id="kitchenHome" type="button" aria-label="Back to home">⌂</button><h1>🥞 Unicorn Kitchen</h1><button class="mini-button" id="kitchenColor" type="button" aria-label="Change unicorn color">🦄</button></header>
 <div class="activity-body"><div class="activity-stage" id="kitchenStage"><canvas id="kitchenCanvas" role="img" aria-label="Make pancakes for your unicorn"></canvas></div><div class="activity-controls">
 <div id="kitchenProgress" aria-label="Recipe progress"></div><p id="kitchenTip" aria-live="polite">Add ingredients to the bowl!</p><div id="kitchenMeter" hidden><div id="kitchenMeterFill"></div></div><div id="kitchenChoices" role="group" aria-label="Cooking actions"></div><button class="mini-button" id="kitchenReset" type="button">↺ New pancakes</button></div></div>
 </section>
-</main>
+<span id="touchGhost" hidden aria-hidden="true"></span></main>
 <script>
 (()=>{
 'use strict';
@@ -435,13 +446,13 @@ function draw(){ctx.setTransform(scale*dpr,0,0,scale*dpr,0,0);ctx.clearRect(0,0,
 /* Activity navigation. Dash retains its existing simulation and rules. */
 const homeScreen=document.getElementById('homeScreen'),careScreen=document.getElementById('careScreen'),dashHome=document.getElementById('dashHome'),careCanvas=document.getElementById('careCanvas'),careStage=document.getElementById('careStage'),careTip=document.getElementById('careTip'),careDrag=document.getElementById('careDrag');
 const cp=careCanvas.getContext('2d'),toolButtons=Array.from(careScreen.querySelectorAll('.care-tool')),colorButtons=Array.from(careScreen.querySelectorAll('.care-color'));
-const toolNames=['feed','soap','rinse','brush','pet'],toolIcons={feed:'⭐',soap:'🧽',rinse:'🚿',brush:'🪮',pet:'💗'},toolTips={feed:'Give your unicorn a magical star treat!',soap:'Rub gently to make bubbles!',rinse:'Wash the bubbles away!',brush:'Brush the mane until it sparkles!',pet:'Give your unicorn some love! 💗'};
+const toolNames=['feed','soap','rinse','brush','pet'],toolIcons={feed:'⭐',soap:'🧽',rinse:'🚿',brush:'🪮',pet:'💗'},toolTips={feed:'Bring a magical star treat to the mouth!',soap:'Rub gently to make bubbles!',rinse:'Wash the bubbles away!',brush:'Brush the mane until it sparkles!',pet:'Give your unicorn some love! 💗'};
 let careTool='pet',cw=1,ch=1,careDpr=1,petBox={x:0,y:0,w:1,h:1},careBubbles=[],careParticles=[],reaction=0,careClock=0,careLast=-10,activeDrag=null,activeStroke=null;
 function drawHomeTiles(){
  if(!unicornSprite.naturalWidth)return;
  ['dashTile','careTile'].forEach((id,i)=>{const cv=document.getElementById(id);if(!cv)return;const p=cv.getContext('2d'),s=variants[i?1:0]||unicornSprite;const ratio=Math.min(142/unicornSprite.naturalWidth,128/unicornSprite.naturalHeight),w=unicornSprite.naturalWidth*ratio,h=unicornSprite.naturalHeight*ratio;p.clearRect(0,0,220,160);p.drawImage(s,(220-w)/2,143-h,w,h);});
 }
-function goHome(){state='home';homeScreen.hidden=false;careScreen.hidden=true;iceScreen.hidden=true;hideScreen.hidden=true;dressScreen.hidden=true;partyScreen.hidden=true;gardenScreen.hidden=true;kitchenScreen.hidden=true;gardenDrag.hidden=true;gardenDragging=null;mixPointer=null;pancakePointer=null;iceDrag.hidden=true;iceDragging=null;dashHome.hidden=true;panel.hidden=true;pause.hidden=true;activeDrag=activeStroke=null;careDrag.hidden=true;}
+function goHome(){cancelTouch();iceServe=null;partySwipe=null;state='home';homeScreen.hidden=false;careScreen.hidden=true;iceScreen.hidden=true;hideScreen.hidden=true;dressScreen.hidden=true;partyScreen.hidden=true;gardenScreen.hidden=true;kitchenScreen.hidden=true;gardenDrag.hidden=true;gardenDragging=null;mixPointer=null;pancakePointer=null;iceDrag.hidden=true;iceDragging=null;dashHome.hidden=true;panel.hidden=true;pause.hidden=true;activeDrag=activeStroke=null;careDrag.hidden=true;}
 function openDashGame(){homeScreen.hidden=true;careScreen.hidden=true;dashHome.hidden=false;state='start';points=0;y=vy=clock=distance=since=flash=0;obstacles=[];trail=[];celebration=[];winTime=0;winPanel=false;updateScore();show('🦄 Unicorn Dash','Jump over 10 little flowers!','Play!');resize();}
 function syncCareColors(){colorButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)));}
 function openCareGame(){state='care';homeScreen.hidden=true;careScreen.hidden=false;dashHome.hidden=true;panel.hidden=true;pause.hidden=true;activeDrag=activeStroke=null;careDrag.hidden=true;careBubbles=[];careParticles=[];reaction=0;careClock=0;careLast=-10;chooseTool('pet');syncCareColors();resizeCare();}
@@ -467,6 +478,7 @@ function inPet(p){const b=petLayout(),pad=18;return p.x>=b.x-pad&&p.x<=b.x+b.w+p
 function careBurst(x,y,icons,n=5){for(let i=0;i<n;i++)careParticles.push({x:x/cw,y:y/ch,vx:(Math.random()-.5)*.23,vy:-.07-Math.random()*.22,life:1+Math.random()*.5,max:1.5,icon:icons[i%icons.length],size:15+Math.random()*13});if(careParticles.length>85)careParticles.splice(0,careParticles.length-85);}
 function useCare(p,force=false){
  if(state!=='care'||!inPet(p))return false;
+ const area=petLayout();if(careTool==='feed'&&!closeTo(p,area.x+area.w*.84,area.y+area.h*.43,Math.max(34,area.w*.22),Math.max(34,area.h*.24))){careTip.textContent='Try the unicorn’s mouth! ⭐';return false;}if(careTool==='brush'&&!closeTo(p,area.x+area.w*.56,area.y+area.h*.32,Math.max(38,area.w*.28),Math.max(38,area.h*.33))){careTip.textContent='Brush the colorful mane!';return false;}
  if(!force&&careClock-careLast<(careTool==='feed'?.35:.12))return false;
  careLast=careClock;const b=petLayout(),u=Math.max(.06,Math.min(.94,(p.x-b.x)/b.w)),v=Math.max(.08,Math.min(.92,(p.y-b.y)/b.h));reaction=.55;sound(careTool==='soap'||careTool==='rinse'?'pop':'sparkle');
  if(careTool==='soap'){
@@ -484,7 +496,7 @@ toolButtons.forEach((button,i)=>{
  const t=toolNames[i];
  button.addEventListener('click',()=>chooseTool(t));
  button.addEventListener('pointerdown',e=>{if(state!=='care'||activeDrag)return;chooseTool(t);activeDrag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};button.setPointerCapture?.(e.pointerId);});
- button.addEventListener('pointermove',e=>{if(!activeDrag||activeDrag.id!==e.pointerId)return;const a=activeDrag;if(Math.hypot(e.clientX-a.x,e.clientY-a.y)>8)a.moved=true;if(!a.moved)return;careDrag.hidden=false;careDrag.textContent=toolIcons[t];careDrag.style.left=e.clientX+'px';careDrag.style.top=e.clientY+'px';useCare(carePoint(e));});
+ button.addEventListener('pointermove',e=>{if(!activeDrag||activeDrag.id!==e.pointerId)return;const a=activeDrag;if(Math.hypot(e.clientX-a.x,e.clientY-a.y)>8)a.moved=true;if(!a.moved)return;careDrag.hidden=false;careDrag.textContent=toolIcons[t];careDrag.style.left=e.clientX+'px';careDrag.style.top=e.clientY+'px';if(careTool!=='feed')useCare(carePoint(e));});
  const end=e=>{if(!activeDrag||activeDrag.id!==e.pointerId)return;if(e.type!=='pointercancel'&&activeDrag.moved)useCare(carePoint(e));activeDrag=null;careDrag.hidden=true;};
  button.addEventListener('pointerup',end);button.addEventListener('pointercancel',end);button.addEventListener('lostpointercapture',end);
 });
@@ -511,7 +523,7 @@ const ic=iceCanvas.getContext('2d');
 const coneColors=[['Waffle','#d6a36d'],['Pink','#f1b3d2'],['Mint','#b6ddc9']];
 const flavorColors=[['Berry','#f5a5bf'],['Lemon','#ffe590'],['Blue','#a9c9f4'],['Mint','#bde5c8'],['Grape','#cbb1f5'],['Choco','#bd947e']];
 const toppingIcons=[['Sprinkles','✨'],['Cherry','🍒'],['Berry','🍓'],['Star','⭐'],['Heart','💗'],['Rainbow','🌈']];
-let iceCone=0,iceScoops=[],iceTops=[],iceTime=0,iceEating=0,iceHappy=0,iceDragging=null;
+let iceCone=0,iceScoops=[],iceTops=[],iceTime=0,iceEating=0,iceHappy=0,iceDragging=null,iceServe=null;
 const coneButtons=[],flavorButtons=[],topButtons=[];
 function ingredient(parent,entry,type,i){
  const b=document.createElement('button'),sw=document.createElement('span');
@@ -523,17 +535,25 @@ function ingredient(parent,entry,type,i){
  b.addEventListener('click',()=>{if(suppressClick){suppressClick=false;return;}choose();});
  b.addEventListener('pointerdown',e=>{if(state!=='ice'||iceEating>0)return;suppressClick=false;iceDragging={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false,button:b};b.setPointerCapture?.(e.pointerId);});
  b.addEventListener('pointermove',e=>{const d=iceDragging;if(!d||d.button!==b||d.id!==e.pointerId)return;if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>9)d.moved=true;if(!d.moved)return;iceDrag.hidden=false;iceDrag.textContent=type==='top'?entry[1]:type==='cone'?'🍦':'●';iceDrag.style.color=type==='top'?'':entry[1];iceDrag.style.left=e.clientX+'px';iceDrag.style.top=e.clientY+'px';});
- const end=e=>{const d=iceDragging;if(!d||d.button!==b||d.id!==e.pointerId)return;iceDragging=null;iceDrag.hidden=true;if(d.moved){suppressClick=true;const q=iceStage.getBoundingClientRect();if(e.type==='pointerup'&&e.clientX>=q.left&&e.clientX<=q.right&&e.clientY>=q.top&&e.clientY<=q.bottom)choose();}};
+ const end=e=>{const d=iceDragging;if(!d||d.button!==b||d.id!==e.pointerId)return;iceDragging=null;iceDrag.hidden=true;if(d.moved){suppressClick=true;const q=iceStage.getBoundingClientRect();if(e.type==='pointerup'&&iceConeTarget(pointIn(e,iceStage)))choose();else if(e.type==='pointerup')iceTip.textContent='Drop it onto the cone!';}};
  b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end);b.addEventListener('lostpointercapture',end);return b;
 }
 function syncIce(){coneButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===iceCone)));iceFeed.disabled=!iceScoops.length||iceEating>0;}
-function clearIce(){iceCone=0;iceScoops=[];iceTops=[];iceEating=iceHappy=0;iceTip.textContent='Make a yummy ice cream!';syncIce();}
+function clearIce(){iceServe=null;iceCone=0;iceScoops=[];iceTops=[];iceEating=iceHappy=0;iceTip.textContent='Make a yummy ice cream!';syncIce();}
 function openIceGame(){goHome();state='ice';homeScreen.hidden=true;iceScreen.hidden=false;clearIce();iceTime=0;drawIceGame();}
 coneColors.forEach((a,i)=>coneButtons.push(ingredient('iceCones',a,'cone',i)));
 flavorColors.forEach((a,i)=>flavorButtons.push(ingredient('iceFlavors',a,'scoop',i)));
 toppingIcons.forEach((a,i)=>topButtons.push(ingredient('iceToppings',a,'top',i)));
 get('iceClear').addEventListener('click',clearIce);
-get('iceFeed').addEventListener('click',()=>{if(!iceScoops.length||iceEating>0)return;iceEating=1;iceHappy=0;iceTip.textContent='Yummy! 💗';syncIce();});
+
+function feedIce(){if(state!=='ice'||!iceScoops.length||iceEating>0)return;iceServe=null;iceEating=1;iceHappy=0;iceTip.textContent='Yummy! 💗';syncIce();}
+function iceGeo(w,h){const ratio=unicornSprite.naturalWidth?unicornSprite.naturalHeight/unicornSprite.naturalWidth:1,pw=Math.min(w*.44,h*.62/ratio,280),ph=pw*ratio,size=Math.min(w*.16,h*.19,70);return {x:w*.73,y:h*.66,size,mx:w*.06+pw*.86,my:h*.80-ph*.57,pw,ph};}
+function iceConeTarget(p){const g=iceGeo(p.w,p.h);return insideStage(p)&&closeTo(p,g.x,g.y-g.size*.42,Math.max(42,g.size*.95),Math.max(48,g.size*2));}
+iceCanvas.addEventListener('pointerdown',e=>{if(state!=='ice'||iceEating||!iceScoops.length||iceServe)return;const p=pointIn(e,iceStage);if(!iceConeTarget(p))return;const g=iceGeo(p.w,p.h);iceServe={id:e.pointerId,x:g.x,y:g.y,dx:g.x-p.x,dy:g.y-p.y};iceCanvas.setPointerCapture?.(e.pointerId);iceTip.textContent='Bring your ice cream to the unicorn!';});
+iceCanvas.addEventListener('pointermove',e=>{if(iceServe?.id!==e.pointerId)return;const p=pointIn(e,iceStage);iceServe.x=p.x+iceServe.dx;iceServe.y=p.y+iceServe.dy;});
+function endIceServe(e){if(iceServe?.id!==e.pointerId)return;const p=pointIn(e,iceStage),g=iceGeo(p.w,p.h);iceServe=null;if(e.type==='pointerup'&&closeTo(p,g.mx,g.my,Math.max(48,g.pw*.32),Math.max(48,g.ph*.38)))feedIce();else iceTip.textContent='Try bringing it to the mouth!';}
+iceCanvas.addEventListener('pointerup',endIceServe);iceCanvas.addEventListener('pointercancel',endIceServe);iceCanvas.addEventListener('lostpointercapture',endIceServe);
+get('iceFeed').addEventListener('click',feedIce);
 get('iceColor').addEventListener('click',()=>selectUnicorn((selected+1)%3));
 get('iceHome').addEventListener('click',goHome);get('openIce').addEventListener('click',openIceGame);
 function updateIce(dt){iceTime+=dt;if(iceEating>0){iceEating=Math.max(0,iceEating-dt);if(!iceEating){iceScoops=[];iceTops=[];iceHappy=2;sound('star');iceTip.textContent='Your unicorn loved it! Make another! 💗';syncIce();}}else iceHappy=Math.max(0,iceHappy-dt);}
@@ -548,7 +568,7 @@ function drawIceGame(){
  if(unicornSprite.complete&&unicornSprite.naturalWidth){const bob=iceHappy&&!reduceMotion?Math.abs(Math.sin(iceTime*9))*7:0;ic.drawImage(variants[selected]||unicornSprite,px,py-bob,pw,ph);}
  const size=Math.min(w*.16,h*.19,70),baseX=w*.73,baseY=h*.66;
  const progress=iceEating>0?1-iceEating:0;
- const x=baseX+(px+pw*.80-baseX)*progress,y=baseY+(py+ph*.45-baseY)*progress;
+ const x=iceServe?iceServe.x:baseX+(px+pw*.86-baseX)*progress,y=iceServe?iceServe.y:baseY+(py+ph*.43-baseY)*progress;
  const z=1-progress*.80;
  ic.save();ic.translate(x,y);ic.scale(size*z/40,size*z/40);
  ic.fillStyle=coneColors[iceCone][1];ic.strokeStyle='#ae815d';ic.lineWidth=1.7;ic.beginPath();ic.moveTo(-25,0);ic.lineTo(25,0);ic.lineTo(0,54);ic.closePath();ic.fill();ic.stroke();ic.save();ic.clip();ic.strokeStyle='#94653e33';for(let a=-65;a<60;a+=10){ic.beginPath();ic.moveTo(a,0);ic.lineTo(a+54,54);ic.stroke();ic.beginPath();ic.moveTo(a,0);ic.lineTo(a-54,54);ic.stroke();}ic.restore();
@@ -570,10 +590,11 @@ let hideIndex=0,hideFound=0,hideSpots=[];
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function updateHideStars(){hideStars.textContent='★'.repeat(hideFound)+'☆'.repeat(5-hideFound);hideStars.setAttribute('aria-label',hideFound+' of 5 friends found');}
 function newHideRound(){
- const theme=hideThemes[hideIndex],w=worlds[hideIndex];hideFound=0;hideSpots=[];hideGrid.textContent='';hideWorld.textContent=w.name;hideStage.style.background='linear-gradient('+w.sky[0]+','+w.sky[1]+' 62%,'+w.hills[1]+' 63%)';hideTip.textContent='Tap the hiding places!';updateHideStars();
+ const theme=hideThemes[hideIndex],w=worlds[hideIndex];hideFound=0;hideSpots=[];hideGrid.textContent='';hideWorld.textContent=w.name;hideStage.style.background='linear-gradient('+w.sky[0]+','+w.sky[1]+' 62%,'+w.hills[1]+' 63%)';hideTip.textContent='Move the hiding places aside!';updateHideStars();
  const hiddenFriends=shuffle([...theme.friends,null,null,null]),covers=shuffle([...theme.covers]);
- covers.forEach((cover,i)=>{const b=document.createElement('button');b.type='button';b.className='seek-spot';b.textContent=cover;b.setAttribute('aria-label','Look behind hiding place '+(i+1));hideGrid.appendChild(b);const spot={button:b,friend:hiddenFriends[i],revealed:false};hideSpots.push(spot);
- b.addEventListener('click',()=>{if(state!=='hide'||spot.revealed||hideFound===5)return;spot.revealed=true;b.disabled=true;if(spot.friend){hideFound++;sound(hideFound===5?'yay':'star');b.textContent=spot.friend;b.classList.add('revealed');b.setAttribute('aria-label','Friend found');updateHideStars();hideTip.textContent=hideFound===5?'🎉 Yay! You found all five friends!':'You found a friend! 💗';if(hideFound===5)hideSpots.forEach(s=>s.button.disabled=true);}else{b.textContent='🌱';b.classList.add('empty');b.setAttribute('aria-label','Empty hiding place');hideTip.textContent='Nobody here. Try another!';}});
+ covers.forEach((cover,i)=>{const b=document.createElement('button');b.type='button';b.className='seek-spot';const under=document.createElement('span'),lid=document.createElement('span');under.className='seek-friend';under.textContent=hiddenFriends[i]||'🌱';lid.className='seek-cover';lid.textContent=cover;b.appendChild(under);b.appendChild(lid);b.setAttribute('aria-label','Look behind hiding place '+(i+1));hideGrid.appendChild(b);const spot={button:b,friend:hiddenFriends[i],revealed:false};hideSpots.push(spot);
+ const reveal=()=>{if(state!=='hide'||spot.revealed||hideFound===5)return;spot.revealed=true;b.disabled=true;if(spot.friend){hideFound++;sound(hideFound===5?'yay':'star');b.textContent=spot.friend;b.classList.add('revealed');b.setAttribute('aria-label','Friend found');updateHideStars();hideTip.textContent=hideFound===5?'🎉 Yay! You found all five friends!':'You found a friend! 💗';if(hideFound===5)hideSpots.forEach(s=>s.button.disabled=true);}else{b.textContent='🌱';b.classList.add('empty');b.setAttribute('aria-label','Empty hiding place');hideTip.textContent='Nobody here. Try another!';}};
+ b.addEventListener('click',reveal);let drag=null;b.addEventListener('pointerdown',e=>{if(spot.revealed||b.disabled)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY};b.setPointerCapture?.(e.pointerId);});b.addEventListener('pointermove',e=>{if(drag?.id!==e.pointerId||spot.revealed)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;lid.style.transform='translate('+dx+'px,'+dy+'px)';if(Math.hypot(dx,dy)>Math.min(36,b.getBoundingClientRect().width*.26)){drag=null;reveal();}});const end=e=>{if(drag?.id===e.pointerId){drag=null;lid.style.transform='';}};b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end);b.addEventListener('lostpointercapture',end);
  });
 }
 function openHideGame(){goHome();state='hide';homeScreen.hidden=true;hideScreen.hidden=false;hideIndex=worldIndex;newHideRound();}
@@ -611,6 +632,21 @@ function syncAudio(){soundToggle.textContent=soundEnabled?'🔊 Sound on':'🔇 
 soundToggle.addEventListener('click',()=>{soundEnabled=!soundEnabled;try{localStorage.setItem('uw-soft-sounds-v2',soundEnabled?'on':'off');}catch(e){}syncAudio();if(soundEnabled)sound('sparkle');});
 syncAudio();
 
+
+/* One forgiving drag helper, with a single ghost and a click fallback. */
+const touchGhost=get('touchGhost');let touchDrag=null;
+function cancelTouch(){touchDrag=null;touchGhost.hidden=true;}
+function pointIn(e,stage){const a=stage.getBoundingClientRect();return {x:e.clientX-a.left,y:e.clientY-a.top,w:a.width,h:a.height};}
+function closeTo(p,x,y,rx,ry){return Math.abs(p.x-x)<=rx&&Math.abs(p.y-y)<=ry;}
+function bindObjectDrag(button,icon,onDrop){
+ let suppress=false;
+ button.addEventListener('pointerdown',e=>{if(button.disabled||touchDrag)return;suppress=false;touchDrag={button,id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};button.setPointerCapture?.(e.pointerId);});
+ button.addEventListener('pointermove',e=>{const d=touchDrag;if(!d||d.button!==button||d.id!==e.pointerId)return;if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>8)d.moved=true;if(!d.moved)return;touchGhost.textContent=icon;touchGhost.style.left=e.clientX+'px';touchGhost.style.top=e.clientY+'px';touchGhost.hidden=false;});
+ const end=e=>{const d=touchDrag;if(!d||d.button!==button||d.id!==e.pointerId)return;cancelTouch();if(d.moved){suppress=true;if(e.type==='pointerup')onDrop(e);}};
+ button.addEventListener('pointerup',end);button.addEventListener('pointercancel',end);button.addEventListener('lostpointercapture',end);
+ button.addEventListener('click',e=>{if(suppress){suppress=false;e.stopImmediatePropagation();}},true);
+}
+function insideStage(p){return p.x>=0&&p.y>=0&&p.x<=p.w&&p.y<=p.h;}
 /* Dress-up: independent accessory slots, shared unicorn color. */
 const dressScreen=get('dressScreen'),partyScreen=get('partyScreen'),dressCanvas=get('dressCanvas'),dressStage=get('dressStage'),dressTip=get('dressTip'),dc=dressCanvas.getContext('2d');
 const dressGroups=[
@@ -626,11 +662,11 @@ const dressTabs=[],dressOptions=get('dressOptions');
 function makeMiniChoice(parent,klass,name,icon,handler){const b=document.createElement('button'),s=document.createElement('span'),l=document.createElement('span');b.type='button';b.className=klass;b.setAttribute('aria-label',name);s.className='accessory-icon';s.textContent=icon;l.textContent=name;b.appendChild(s);b.appendChild(l);parent.appendChild(b);b.addEventListener('click',handler);return b;}
 function refreshDress(){
  dressTabs.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===dressTab)));
- dressOptions.textContent='';dressGroups[dressTab].options.forEach((o,i)=>{const b=makeMiniChoice(dressOptions,'accessory-option',o[0],o[1],()=>{dressItems[dressTab]=i;if(i)sound('sparkle');dressTip.textContent=i?'Lovely choice! 💗':'Try another accessory!';refreshDress();});b.setAttribute('aria-pressed',String(dressItems[dressTab]===i));});
+ dressOptions.textContent='';const slot=dressTab;dressGroups[slot].options.forEach((o,i)=>{const choose=()=>{dressItems[slot]=i;if(i)sound('sparkle');dressTip.textContent=i?'Lovely choice! 💗':'Try another accessory!';refreshDress();};const b=makeMiniChoice(dressOptions,'accessory-option',o[0],o[1],choose);b.setAttribute('aria-pressed',String(dressItems[slot]===i));if(i)bindObjectDrag(b,o[1],e=>{const p=pointIn(e,dressStage),ratio=unicornSprite.naturalWidth?unicornSprite.naturalHeight/unicornSprite.naturalWidth:1,pw=Math.min(p.w*.72,p.h*.69/ratio,430),ph=pw*ratio,x=(p.w-pw)/2,y=(p.h-ph)/2;const targets=[[.72,.16],[.59,.37],[.69,.58],[.5,.4],[.46,.65],[.46,.9]],t=targets[slot];if(insideStage(p)&&closeTo(p,x+pw*t[0],y+ph*t[1],Math.max(42,pw*(slot===5?.38:.29)),Math.max(38,ph*.24)))choose();else dressTip.textContent='Try dropping it on your unicorn!';});});
 }
 dressGroups.forEach((g,i)=>dressTabs.push(makeMiniChoice(get('dressTabs'),'accessory-tab',g.name,g.icon,()=>{dressTab=i;refreshDress();})));
 function resetDress(){dressItems=[0,0,0,0,0,0];dressTab=0;dressHappy=0;dressTip.textContent='Make your unicorn magical!';refreshDress();}
-function openDressGame(){goHome();state='dress';homeScreen.hidden=true;dressScreen.hidden=false;dressHappy=0;refreshDress();drawDress();}
+function openDressGame(){goHome();state='dress';homeScreen.hidden=true;dressScreen.hidden=false;dressHappy=0;dressTip.textContent='Drag clothes and accessories onto your unicorn!';refreshDress();drawDress();}
 get('openDress').addEventListener('click',openDressGame);get('dressHome').addEventListener('click',goHome);get('dressColor').addEventListener('click',()=>selectUnicorn((selected+1)%3));get('dressClear').addEventListener('click',resetDress);
 get('dressCelebrate').addEventListener('click',()=>{dressHappy=2.2;dressTip.textContent='You made a beautiful unicorn! 💗';sound('yay');});
 function fitMiniCanvas(cv,stage,ct){const a=stage.getBoundingClientRect(),w=a.width,h=a.height;if(w<2||h<2)return null;const d=Math.min(devicePixelRatio||1,2),ww=Math.round(w*d),hh=Math.round(h*d);if(cv.width!==ww||cv.height!==hh){cv.width=ww;cv.height=hh;}ct.setTransform(d,0,0,d,0,0);ct.clearRect(0,0,w,h);return {w,h};}
@@ -693,22 +729,28 @@ refreshDress();
 const partyCanvas=get('partyCanvas'),partyStage=get('partyStage'),pc=partyCanvas.getContext('2d'),partyTip=get('partyTip'),partyBlow=get('partyBlow'),partyConfetti=get('partyConfetti');
 const frosting=[['Pink','#f3a5c9'],['Vanilla','#ffe1a1'],['Purple','#c6a5ed']],partyDecor=[['Sprinkles','✨'],['Cherry','🍒'],['Berry','🍓'],['Heart','💗']];
 const balloonColors=['#f3a2c8','#bba5f4','#8ed4e9'];
-let partyFrost=0,partyDecorations=[],balloonLevels=[0,0,0],litCandles=[false,false,false],partyClock=0,partyHappy=0;
+let partyFrost=0,partyDecorations=[],balloonLevels=[0,0,0],litCandles=[false,false,false],partyClock=0,partyHappy=0,partySwipe=null;
 const frostButtons=[],balloonButtons=[],candleBtns=[];
+function partyGeo(w,h){return {x:w*.72,y:h*.78,z:Math.min(w*.0034,h*.0045,1.65)};}
+function onCake(e,fn){const p=pointIn(e,partyStage),g=partyGeo(p.w,p.h);if(insideStage(p)&&closeTo(p,g.x,g.y-35*g.z,Math.max(45,65*g.z),Math.max(46,65*g.z)))fn();else partyTip.textContent='Drop it onto the cake!';}
 function syncParty(){
  frostButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===partyFrost)));
  balloonButtons.forEach((b,i)=>{b.shape.style.setProperty('--balloon-size',String(.40+balloonLevels[i]*.20));b.button.setAttribute('aria-label','Inflate balloon '+(i+1)+', '+balloonLevels[i]+' of 3');});
  candleBtns.forEach((b,i)=>{b.textContent=litCandles[i]?'🕯️':'🕯';b.setAttribute('aria-pressed',String(litCandles[i]));b.setAttribute('aria-label',(litCandles[i]?'Extinguish':'Light')+' candle '+(i+1));});
  partyBlow.disabled=!litCandles.some(Boolean);
 }
-frosting.forEach((o,i)=>{const b=document.createElement('button'),s=document.createElement('span'),l=document.createElement('span');b.type='button';b.className='party-option';s.className='frost-dot';s.style.backgroundColor=o[1];l.textContent=o[0];b.appendChild(s);b.appendChild(l);get('partyFrosting').appendChild(b);b.addEventListener('click',()=>{partyFrost=i;partyTip.textContent='Pretty frosting!';syncParty();});frostButtons.push(b);});
-partyDecor.forEach((o,i)=>makeMiniChoice(get('partyToppings'),'party-option',o[0],o[1],()=>{if(partyDecorations.length>=10)partyDecorations.shift();partyDecorations.push(i);partyTip.textContent='What a yummy cake!';}));
+frosting.forEach((o,i)=>{const b=document.createElement('button'),s=document.createElement('span'),l=document.createElement('span');b.type='button';b.className='party-option';s.className='frost-dot';s.style.backgroundColor=o[1];l.textContent=o[0];b.appendChild(s);b.appendChild(l);get('partyFrosting').appendChild(b);const choose=()=>{partyFrost=i;partyTip.textContent='Pretty frosting!';syncParty();};b.addEventListener('click',choose);bindObjectDrag(b,'🧁',e=>onCake(e,choose));frostButtons.push(b);});
+partyDecor.forEach((o,i)=>{const choose=()=>{if(partyDecorations.length>=10)partyDecorations.shift();partyDecorations.push(i);partyTip.textContent='What a yummy cake!';};const b=makeMiniChoice(get('partyToppings'),'party-option',o[0],o[1],choose);bindObjectDrag(b,o[1],e=>onCake(e,choose));});
 balloonColors.forEach((col,i)=>{const b=document.createElement('button'),shape=document.createElement('span');b.type='button';b.className='balloon-button';shape.className='balloon-shape';shape.style.backgroundColor=col;b.appendChild(shape);get('partyBalloons').appendChild(b);b.addEventListener('click',()=>{if(balloonLevels[i]<3)sound('pop');balloonLevels[i]=Math.min(3,balloonLevels[i]+1);partyTip.textContent=balloonLevels.every(v=>v===3)?'All balloons are ready! 🎈':'Tap to make balloons bigger!';syncParty();});balloonButtons.push({button:b,shape});});
 for(let i=0;i<3;i++){const b=document.createElement('button');b.type='button';b.className='mini-button';b.style.margin='0 3px';get('candleButtons').appendChild(b);b.addEventListener('click',()=>{litCandles[i]=!litCandles[i];if(litCandles[i])sound('sparkle');partyTip.textContent=litCandles.every(Boolean)?'Make a wish! Blow out the candles!':'Light the birthday candles!';syncParty();});candleBtns.push(b);}
-function resetParty(){partyFrost=0;partyDecorations=[];balloonLevels=[0,0,0];litCandles=[false,false,false];partyHappy=0;partyConfetti.textContent='';partyTip.textContent='Tap balloons and decorate your cake!';syncParty();}
+function resetParty(){partySwipe=null;partyFrost=0;partyDecorations=[];balloonLevels=[0,0,0];litCandles=[false,false,false];partyHappy=0;partyConfetti.textContent='';partyTip.textContent='Tap balloons and decorate your cake!';syncParty();}
 function openPartyGame(){goHome();state='party';homeScreen.hidden=true;partyScreen.hidden=false;resetParty();drawParty();}
 function blowCandles(){if(!litCandles.some(Boolean))return;litCandles=[false,false,false];partyHappy=2.4;partyTip.textContent='🎉 Happy birthday, unicorn!';partyConfetti.textContent='';if(!reduceMotion){for(let i=0;i<16;i++){const s=document.createElement('span');s.textContent=['✨','🎉','💗','⭐'][i%4];s.style.left=(5+(i*17)%90)+'%';s.style.animationDelay=(i%5)*.06+'s';partyConfetti.appendChild(s);}}syncParty();sound('yay');}
 get('openParty').addEventListener('click',openPartyGame);get('partyHome').addEventListener('click',goHome);get('partyColor').addEventListener('click',()=>selectUnicorn((selected+1)%3));get('partyReset').addEventListener('click',resetParty);partyBlow.addEventListener('click',blowCandles);
+partyCanvas.addEventListener('pointerdown',e=>{if(state!=='party')return;const p=pointIn(e,partyStage),g=partyGeo(p.w,p.h);if(!closeTo(p,g.x,g.y-75*g.z,Math.max(40,48*g.z),Math.max(34,35*g.z)))return;partySwipe={id:e.pointerId,x:p.x,y:p.y};partyCanvas.setPointerCapture?.(e.pointerId);});
+partyCanvas.addEventListener('pointermove',e=>{if(partySwipe?.id!==e.pointerId)return;const p=pointIn(e,partyStage);if(Math.abs(p.x-partySwipe.x)>Math.max(24,p.w*.07)&&litCandles.some(Boolean)){partySwipe=null;blowCandles();}});
+function endPartySwipe(e){if(partySwipe?.id!==e.pointerId)return;const d=partySwipe;partySwipe=null;if(e.type!=='pointerup')return;const p=pointIn(e,partyStage),g=partyGeo(p.w,p.h);if(Math.abs(p.x-d.x)>Math.max(24,p.w*.07)&&litCandles.some(Boolean)){blowCandles();return;}if(Math.hypot(p.x-d.x,p.y-d.y)<22){const i=Math.max(0,Math.min(2,Math.round((p.x-g.x)/(25*g.z))+1));litCandles[i]=true;syncParty();sound('sparkle');partyTip.textContent='Swipe across the candles to blow them out!';}}
+partyCanvas.addEventListener('pointerup',endPartySwipe);partyCanvas.addEventListener('pointercancel',endPartySwipe);partyCanvas.addEventListener('lostpointercapture',endPartySwipe);
 function drawParty(){
  const a=fitMiniCanvas(partyCanvas,partyStage,pc);if(!a)return;const {w,h}=a,ratio=unicornSprite.naturalWidth?unicornSprite.naturalHeight/unicornSprite.naturalWidth:1;
  const pw=Math.min(w*.42,h*.44/ratio,240),ph=pw*ratio,px=w*.045,py=h*.82-ph;
@@ -728,7 +770,7 @@ syncParty();
 /* Magical Garden: every plot can be planted independently. */
 const gardenScreen=get('gardenScreen'),gardenStage=get('gardenStage'),gardenCanvas=get('gardenUnicorn'),gardenTip=get('gardenTip'),gardenDrag=get('gardenDrag'),gardenPlots=get('gardenPlots');
 const gardenFlowers=[['Tulip','🌷'],['Sunflower','🌻'],['Blossom','🌸']],gardenToolDefs=[['Dig','🪏'],['Plant','🌱'],['Water','💧']];
-let gardenTool=0,gardenSeed=0,gardenBeds=[],gardenDragging=null;
+let gardenTool=0,gardenSeed=0,gardenBeds=[],gardenDragging=null,gardenBouquet=[];
 const gardenToolBtns=[],gardenSeedBtns=[];
 function syncGardenTools(){gardenToolBtns.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===gardenTool)));gardenSeedBtns.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===gardenSeed)));}
 function chooseGardenTool(i){gardenTool=i;gardenTip.textContent=['Dig a little hole!','Plant a magical seed!','Water your seeds!'][i];syncGardenTools();}
@@ -747,7 +789,7 @@ function syncGardenPlot(i){
  const p=gardenBeds[i];p.button.setAttribute('data-step',String(p.step));p.button.setAttribute('aria-label',['Grass, dig a hole','Hole, plant a seed','Seed, add water','Growing flower','Flower in bloom'][p.step]);
  p.plant.textContent=p.step===0?'🌿':p.step===1?'':p.step===2?'🌱':gardenFlowers[p.seed][1];p.butterfly.hidden=p.step!==4;
 }
-function resetGarden(){gardenBeds=[];gardenPlots.textContent='';gardenTool=0;gardenSeed=0;for(let i=0;i<6;i++){const b=document.createElement('button'),soil=document.createElement('span'),plant=document.createElement('span'),butterfly=document.createElement('span');b.type='button';b.className='garden-plot';soil.className='plot-soil';plant.className='plot-plant';butterfly.className='plot-butterfly';butterfly.textContent='🦋';butterfly.hidden=true;b.appendChild(soil);b.appendChild(plant);b.appendChild(butterfly);gardenPlots.appendChild(b);gardenBeds.push({button:b,plant,butterfly,step:0,seed:0,grow:0});b.addEventListener('click',()=>gardenApply(i));syncGardenPlot(i);}chooseGardenTool(0);}
+function resetGarden(){gardenBouquet=[];get('gardenBouquet').textContent='🧺';gardenBeds=[];gardenPlots.textContent='';gardenTool=0;gardenSeed=0;for(let i=0;i<6;i++){const b=document.createElement('button'),soil=document.createElement('span'),plant=document.createElement('span'),butterfly=document.createElement('span');b.type='button';b.className='garden-plot';soil.className='plot-soil';plant.className='plot-plant';butterfly.className='plot-butterfly';butterfly.textContent='🦋';butterfly.hidden=true;b.appendChild(soil);b.appendChild(plant);b.appendChild(butterfly);gardenPlots.appendChild(b);gardenBeds.push({button:b,plant,butterfly,step:0,seed:0,grow:0});b.addEventListener('click',()=>gardenApply(i));bindObjectDrag(b,'💐',e=>{const p=gardenBeds[i];if(p?.step!==4)return;gardenBouquet.push(gardenFlowers[p.seed][1]);get('gardenBouquet').textContent='🧺 '+gardenBouquet.slice(-10).join('');p.step=0;syncGardenPlot(i);chooseGardenTool(0);gardenTip.textContent='A flower for your bouquet!';sound('star');});syncGardenPlot(i);}chooseGardenTool(0);}
 gardenToolDefs.forEach((d,i)=>{const b=makeMiniChoice(get('gardenTools'),'garden-tool',d[0],d[1],()=>chooseGardenTool(i));gardenToolBtns.push(b);
  // Optional drag-and-drop, in addition to selecting a tool then tapping a plot.
  let suppress=false;
@@ -760,7 +802,7 @@ gardenToolDefs.forEach((d,i)=>{const b=makeMiniChoice(get('gardenTools'),'garden
  // Capturing the event prevents the initial helper click after a completed drag.
  b.addEventListener('click',e=>{if(suppress){suppress=false;e.stopImmediatePropagation();}},true);
 });
-gardenFlowers.forEach((d,i)=>gardenSeedBtns.push(makeMiniChoice(get('gardenSeeds'),'seed-button',d[0],d[1],()=>{gardenSeed=i;chooseGardenTool(1);})));
+gardenFlowers.forEach((d,i)=>{const choose=()=>{gardenSeed=i;chooseGardenTool(1);};const b=makeMiniChoice(get('gardenSeeds'),'seed-button',d[0],d[1],choose);gardenSeedBtns.push(b);bindObjectDrag(b,'🌱',e=>{choose();const j=gardenBeds.findIndex(p=>insideStage(pointIn(e,p.button)));if(j>=0)gardenApply(j);});});
 function openGardenGame(){goHome();state='garden';homeScreen.hidden=true;gardenScreen.hidden=false;if(!gardenBeds.length)resetGarden();drawGarden();}
 get('openGarden').addEventListener('click',openGardenGame);get('gardenHome').addEventListener('click',goHome);get('gardenReset').addEventListener('click',resetGarden);get('gardenColor').addEventListener('click',()=>selectUnicorn((selected+1)%3));
 function updateGarden(dt){gardenBeds.forEach((p,i)=>{if(p.step===3){p.grow-=dt;if(p.grow<=0){p.step=4;syncGardenPlot(i);const all=gardenBeds.every(b=>b.step===4);gardenTip.textContent=all?'🎉 Your magical garden is blooming!':'A flower bloomed! Plant another!';sound(all?'yay':'star');}}});}
@@ -774,16 +816,16 @@ const recipeIcons=['🥚','🥣','🍳','🥞','🍓','💗'];
 const kitchenSteps=[];
 let kitchenPhase=0,kitchenAdded=[false,false,false],mixAmount=0,mixPointer=null,pancakePointer=null,kitchenPancakes=0,flipped=false,kitchenDecor=[],kitchenClock=0,kitchenHappy=0,kitchenFlip=0,kitchenSplash=0;
 recipeIcons.forEach((icon,i)=>{const s=document.createElement('span');s.className='kitchen-step';s.textContent=icon;s.setAttribute('aria-label','Recipe step '+(i+1));get('kitchenProgress').appendChild(s);kitchenSteps.push(s);});
-function kitchenButton(name,icon,fn,disabled=false,primary=false){const b=makeMiniChoice(kitchenChoices,'kitchen-button'+(primary?' primary':''),name,icon,fn);b.disabled=disabled;return b;}
+function kitchenButton(name,icon,fn,disabled=false,primary=false,drop=null){const b=makeMiniChoice(kitchenChoices,'kitchen-button'+(primary?' primary':''),name,icon,fn);b.disabled=disabled;if(drop&&!disabled)bindObjectDrag(b,icon,e=>{const p=kitchenPoint(e);if(insideStage(p)&&drop(p))fn();else kitchenTip.textContent='Try dropping it onto the cooking area!';});return b;}
 function syncKitchenProgress(){kitchenSteps.forEach((b,i)=>{b.classList.toggle('done',i<kitchenPhase);b.classList.toggle('current',i===kitchenPhase);});kitchenMeter.hidden=kitchenPhase!==1;kitchenMeterFill.style.width=Math.min(100,mixAmount/10*100)+'%';}
 function setKitchenPhase(i){kitchenPhase=i;mixPointer=null;pancakePointer=null;refreshKitchen();}
 function refreshKitchen(){
  kitchenChoices.textContent='';syncKitchenProgress();
- if(kitchenPhase===0){kitchenTip.textContent='Add eggs, milk and flour!';kitchenIngredients.forEach((d,i)=>kitchenButton(kitchenAdded[i]?'✓ '+d[0]:d[0],d[1],()=>{if(kitchenAdded[i])return;kitchenAdded[i]=true;kitchenSplash=.55;sound('pop');if(kitchenAdded.every(Boolean))setKitchenPhase(1);else refreshKitchen();},kitchenAdded[i]));}
+ if(kitchenPhase===0){kitchenTip.textContent='Drag eggs, milk and flour into the bowl!';kitchenIngredients.forEach((d,i)=>kitchenButton(kitchenAdded[i]?'✓ '+d[0]:d[0],d[1],()=>{if(kitchenAdded[i])return;kitchenAdded[i]=true;kitchenSplash=.55;sound('pop');if(kitchenAdded.every(Boolean))setKitchenPhase(1);else refreshKitchen();},kitchenAdded[i],false,nearPan));}
  else if(kitchenPhase===1){kitchenTip.textContent='Stir the batter! Draw circles or tap.';kitchenButton('Mix','🥄',()=>stirKitchen(2),false,true);}
- else if(kitchenPhase===2){kitchenTip.textContent='Pour batter into the pan!';kitchenButton('Pour','🥣',()=>{flipped=false;kitchenSplash=.6;setKitchenPhase(3);sound('pop');},false,true);if(kitchenPancakes>0)kitchenButton('Decorate','🍓',()=>setKitchenPhase(4));}
+ else if(kitchenPhase===2){kitchenTip.textContent='Drag the batter bowl onto the pan!';kitchenButton('Pour','🥣',()=>{flipped=false;kitchenSplash=.6;setKitchenPhase(3);sound('pop');},false,true,nearPan);if(kitchenPancakes>0)kitchenButton('Decorate','🍓',()=>setKitchenPhase(4));}
  else if(kitchenPhase===3){kitchenTip.textContent=flipped?'Drag the pancake onto the plate!':'Swipe up on the pan to flip!';kitchenButton(flipped?'Plate':'Flip',flipped?'🍽️':'🍳',flipped?platePancake:flipPancake,false,true);}
- else if(kitchenPhase===4){kitchenTip.textContent='Decorate your pancakes!';kitchenToppings.forEach((d,i)=>kitchenButton(d[0],d[1],()=>{if(kitchenDecor.length>=9)kitchenDecor.shift();kitchenDecor.push(i);sound('sparkle');}));kitchenButton('Feed unicorn','💗',()=>{kitchenHappy=2.5;sound('yay');setKitchenPhase(5);},false,true);}
+ else if(kitchenPhase===4){kitchenTip.textContent='Drag toppings onto your pancakes!';kitchenToppings.forEach((d,i)=>kitchenButton(d[0],d[1],()=>{if(kitchenDecor.length>=9)kitchenDecor.shift();kitchenDecor.push(i);sound('sparkle');},false,false,nearPan));kitchenButton('Feed unicorn','💗',()=>{kitchenHappy=2.5;sound('yay');setKitchenPhase(5);},false,true);}
  else{kitchenTip.textContent='Your unicorn loved it! 💗';kitchenButton('Cook again','🥞',resetKitchen,false,true);}
 }
 function flipPancake(){if(state!=='kitchen'||kitchenPhase!==3||flipped)return;flipped=true;pancakePointer=null;kitchenFlip=reduceMotion?0:.65;sound('sparkle');refreshKitchen();}
