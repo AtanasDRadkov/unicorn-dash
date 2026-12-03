@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#f8dfef">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Unicorn Dash</title>
+<title>Unicorn World</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}body{background:#f8dfef;font-family:system-ui,sans-serif;display:grid;place-items:center;color:#4a315d;user-select:none;-webkit-user-select:none}main{position:relative;width:100%;height:100%;height:100dvh;overflow:hidden;touch-action:none}canvas{display:block;width:100%;height:100%}.hud{position:absolute;top:max(16px,env(safe-area-inset-top));left:max(18px,env(safe-area-inset-left));right:max(18px,env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:center;pointer-events:none;font-weight:800;font-size:clamp(18px,4vw,25px)}#pause{pointer-events:auto;border:0;background:#fff9;border-radius:14px;color:#4a315d;font-size:22px;padding:8px 15px;cursor:pointer}#panel{position:absolute;inset:0;display:grid;place-items:center;background:#f8dfef55;padding:20px}#panel[hidden],#pause[hidden]{display:none}.card{text-align:center;background:#fff9f3;border:3px solid #78568d;border-radius:26px;box-shadow:0 8px 0 #78568d44;padding:clamp(18px,4vw,36px);width:min(90%,370px)}h1{font-size:clamp(27px,7vw,40px);margin:0 0 10px}p{margin:0 0 20px;font-size:18px;line-height:1.4}#action{background:#8058a0;color:white;border:0;border-radius:16px;padding:15px 30px;font:800 21px system-ui;cursor:pointer;box-shadow:0 4px 0 #54396f}#action:active{transform:translateY(3px);box-shadow:none}#hint{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-weight:700;font-size:15px;pointer-events:none;color:#694d78}
 #score{display:flex;align-items:center;gap:clamp(2px,.7vw,6px);min-width:0}
@@ -35,14 +35,81 @@
 #panel .card{width:min(96%,400px);touch-action:pan-y}
 @media(orientation:landscape) and (max-height:500px){#panel .card{width:min(96%,620px);padding:10px 16px}#picker{grid-template-columns:1fr 1.15fr;gap:12px;align-items:start;margin-bottom:10px}#picker .label{margin-bottom:5px}.choice canvas{height:54px}.world-choice{min-height:44px;gap:1px;font-size:11px;padding:3px}.world-choice .preview{height:25px;font-size:19px}#action{padding:9px 28px}h1{font-size:25px}p{font-size:14px;margin-bottom:8px}}
 @media(orientation:portrait) and (max-height:600px){#picker{gap:7px;margin-bottom:9px}.choice canvas{height:42px}.world-choice .preview{height:25px;font-size:19px}h1{font-size:25px}p{font-size:14px;margin-bottom:8px}}
+
+/* Shared activity hub and gentle pet-care playground. */
+[hidden]{display:none!important}
+#homeScreen,#careScreen{position:absolute;inset:0;z-index:5;background:linear-gradient(155deg,#fce4f1,#fff4dd 70%,#e5e5fa);padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));}
+#homeScreen{display:flex;align-items:center;justify-content:center;overflow:auto;touch-action:pan-y}
+.home-inner{width:min(100%,650px);text-align:center}
+.home-title{font-size:clamp(30px,7vw,54px);margin:0;color:#69467e;letter-spacing:-1px}
+.home-sub{font-size:clamp(15px,3vw,20px);margin:6px 0 20px;color:#795f8c;font-weight:700}
+.game-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.game-tile{border:2px solid #c6a4d3;border-radius:24px;background:#fffaf8;box-shadow:0 5px 0 #c9a5d64d;padding:8px;min-width:0;color:#69467e;font:800 clamp(15px,3.4vw,22px) system-ui;cursor:pointer}
+.game-tile:active{transform:translateY(3px);box-shadow:none}
+.tile-art{display:block;position:relative;width:100%;height:clamp(105px,31vw,215px);overflow:hidden;border-radius:17px;margin-bottom:8px}
+.tile-art canvas{width:100%;height:100%;object-fit:contain;position:absolute;inset:0}
+.dash-art{background:linear-gradient(#f8d9ef 0%,#fff1d1 70%,#b8d5a9 71%)}
+.care-art{background:linear-gradient(#e3d8fa,#fce8f2 75%,#f3d7eb 76%)}
+.tile-icon{position:absolute;font-size:clamp(24px,6vw,42px);right:10%;bottom:8%;filter:drop-shadow(0 2px 0 #fff9)}
+.tile-icon.left{left:6%;right:auto;bottom:10%}
+.tile-art .sun{position:absolute;right:10%;top:12%;width:30px;height:30px;background:#fff2b6;border-radius:50%}
+#dashHome,.care-home{border:2px solid #bfa2d1;border-radius:15px;background:#fff8f8;color:#69467e;min-width:48px;min-height:46px;padding:6px 12px;font:800 23px system-ui;cursor:pointer;box-shadow:0 2px 0 #bfa2d133}
+#dashHome{position:absolute;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:4}
+#careScreen{display:flex;flex-direction:column;gap:8px;background:linear-gradient(165deg,#e4d7fa,#fceaf3 65%,#ffeedb)}
+.care-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0}
+.care-head h1{font-size:clamp(20px,5vw,35px);margin:0;flex:1;text-align:center;color:#69467e}
+.care-colors{display:flex;gap:4px}
+.care-color{width:30px;height:34px;border:2px solid #fff;border-radius:12px;background:#fff;cursor:pointer;font-size:19px;padding:0;box-shadow:0 0 0 1px #c7a8d6}
+.care-color[aria-pressed=true]{box-shadow:0 0 0 2px #8856a5}
+.care-color.pink{background:#f8cde4}.care-color.lav{background:#e0cffb}.care-color.rain{background:linear-gradient(135deg,#f7b9d9,#ffedac,#bfe8d7,#b8d7f9)}
+.care-body{display:flex;flex:1;min-height:0;flex-direction:column;gap:8px}
+#careStage{position:relative;flex:1;min-height:90px;border-radius:25px;overflow:hidden;border:2px solid #fff9;background:linear-gradient(180deg,#f8edff,#ffeff5 74%,#e8d5ec 75%);touch-action:none}
+#careCanvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#careTip{position:absolute;bottom:8px;left:6px;right:6px;text-align:center;font-size:clamp(13px,3vw,18px);font-weight:800;color:#795c90;pointer-events:none;text-shadow:0 1px 0 #fff}
+.care-tools{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;flex-shrink:0}
+.care-tool{border:2px solid #d7bce5;border-radius:17px;background:#fffaf7;padding:7px 2px;color:#69467e;min-width:0;display:grid;justify-items:center;gap:3px;font:800 clamp(11px,2.6vw,15px) system-ui;cursor:pointer;touch-action:none}
+.care-tool[aria-pressed=true]{background:#f1ddff;border-color:#9565b0;box-shadow:0 0 0 2px #e4c9f0}
+.tool-icon{font-size:clamp(28px,7vw,48px);line-height:1.15;pointer-events:none}
+#careDrag{position:fixed;z-index:10;pointer-events:none;transform:translate(-50%,-50%);font-size:48px;filter:drop-shadow(0 3px 2px #9976a855)}
+@media(orientation:landscape) and (max-height:550px){
+ #homeScreen .home-title{font-size:32px}.home-sub{margin:3px 0 10px}.tile-art{height:clamp(85px,43vh,155px)}
+ .care-body{flex-direction:row}.care-tools{width:clamp(140px,28vw,220px);grid-template-columns:repeat(2,minmax(0,1fr));align-content:center}.care-tool:last-child{grid-column:span 2}.care-tool{padding:5px 2px}.tool-icon{font-size:31px}.care-head h1{font-size:25px}#careTip{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){.game-tile:active{transform:none}}
 </style>
 </head>
-<body><main id="game" aria-label="Unicorn Dash, tap to jump"><canvas id="scene" aria-hidden="true"></canvas><div class="hud"><div id="score" role="img" aria-label="0 of 10 stars"></div><button id="pause" aria-label="Pause game" hidden>Ⅱ</button></div><div id="worldName" aria-live="polite">🌼 Sunny Meadow</div><div id="hint">Tap anywhere to jump</div><div id="panel"><div class="card"><h1 id="title">🦄 Unicorn Dash</h1><p id="message">Jump over 10 little flowers!</p><div id="picker"><div class="unicorn-picker"><div class="label">Choose your unicorn</div><div class="choices" role="group" aria-label="Choose your unicorn"><button class="choice" type="button" data-unicorn="0" aria-pressed="true" aria-label="Pink unicorn"><canvas width="100" height="100"></canvas>Pink</button><button class="choice" type="button" data-unicorn="1" aria-pressed="false" aria-label="Lavender unicorn"><canvas width="100" height="100"></canvas>Lavender</button><button class="choice" type="button" data-unicorn="2" aria-pressed="false" aria-label="Rainbow unicorn"><canvas width="100" height="100"></canvas>Rainbow</button></div></div><div class="world-picker"><div class="label">Choose your world</div><div class="world-choices" role="group" aria-label="Choose your world"><button class="world-choice" type="button" aria-pressed="true" aria-label="Sunny Meadow"><span class="preview meadow" aria-hidden="true">🌼</span>Sunny Meadow</button><button class="world-choice" type="button" aria-pressed="false" aria-label="Candy Land"><span class="preview candy" aria-hidden="true">🍭</span>Candy Land</button><button class="world-choice" type="button" aria-pressed="false" aria-label="Rainbow Clouds"><span class="preview clouds" aria-hidden="true">🌈</span>Rainbow Clouds</button><button class="world-choice" type="button" aria-pressed="false" aria-label="Starry Night"><span class="preview night" aria-hidden="true">🌙</span>Starry Night</button></div></div></div><button id="action">Play!</button></div></div></main>
+<body><main id="game" aria-label="Unicorn World"><canvas id="scene" aria-hidden="true"></canvas><div class="hud"><div id="score" role="img" aria-label="0 of 10 stars"></div><button id="pause" aria-label="Pause game" hidden>Ⅱ</button></div><div id="worldName" aria-live="polite">🌼 Sunny Meadow</div><div id="hint">Tap anywhere to jump</div><div id="panel"><div class="card"><h1 id="title">🦄 Unicorn Dash</h1><p id="message">Jump over 10 little flowers!</p><div id="picker"><div class="unicorn-picker"><div class="label">Choose your unicorn</div><div class="choices" role="group" aria-label="Choose your unicorn"><button class="choice" type="button" data-unicorn="0" aria-pressed="true" aria-label="Pink unicorn"><canvas width="100" height="100"></canvas>Pink</button><button class="choice" type="button" data-unicorn="1" aria-pressed="false" aria-label="Lavender unicorn"><canvas width="100" height="100"></canvas>Lavender</button><button class="choice" type="button" data-unicorn="2" aria-pressed="false" aria-label="Rainbow unicorn"><canvas width="100" height="100"></canvas>Rainbow</button></div></div><div class="world-picker"><div class="label">Choose your world</div><div class="world-choices" role="group" aria-label="Choose your world"><button class="world-choice" type="button" aria-pressed="true" aria-label="Sunny Meadow"><span class="preview meadow" aria-hidden="true">🌼</span>Sunny Meadow</button><button class="world-choice" type="button" aria-pressed="false" aria-label="Candy Land"><span class="preview candy" aria-hidden="true">🍭</span>Candy Land</button><button class="world-choice" type="button" aria-pressed="false" aria-label="Rainbow Clouds"><span class="preview clouds" aria-hidden="true">🌈</span>Rainbow Clouds</button><button class="world-choice" type="button" aria-pressed="false" aria-label="Starry Night"><span class="preview night" aria-hidden="true">🌙</span>Starry Night</button></div></div></div><button id="action">Play!</button></div></div>
+<button id="dashHome" type="button" aria-label="Back to home" hidden>⌂</button>
+<section id="homeScreen" aria-label="Choose an activity">
+ <div class="home-inner">
+  <h1 class="home-title">🦄 Unicorn World</h1>
+  <p class="home-sub">Choose an adventure!</p>
+  <div class="game-tiles">
+   <button class="game-tile" id="openDash" type="button"><span class="tile-art dash-art"><span class="sun"></span><canvas id="dashTile" width="220" height="160" aria-hidden="true"></canvas><span class="tile-icon">🌷</span></span>Unicorn Dash</button>
+   <button class="game-tile" id="openCare" type="button"><span class="tile-art care-art"><canvas id="careTile" width="220" height="160" aria-hidden="true"></canvas><span class="tile-icon left">🫧</span><span class="tile-icon">💗</span></span>Unicorn Care</button>
+  </div>
+ </div>
+</section>
+<section id="careScreen" aria-label="Unicorn Care" hidden>
+ <header class="care-head"><button class="care-home" id="careHome" type="button" aria-label="Back to home">⌂</button><h1>Unicorn Care</h1>
+ <div class="care-colors" role="group" aria-label="Choose unicorn color"><button class="care-color pink" type="button" aria-label="Pink" aria-pressed="true">♡</button><button class="care-color lav" type="button" aria-label="Lavender" aria-pressed="false">♡</button><button class="care-color rain" type="button" aria-label="Rainbow" aria-pressed="false">♡</button></div></header>
+ <div class="care-body">
+  <div id="careStage"><canvas id="careCanvas" aria-label="Your unicorn" role="img"></canvas><div id="careTip">Tap your unicorn! 💗</div></div>
+  <div class="care-tools" role="group" aria-label="Care tools">
+   <button class="care-tool" type="button" data-tool="feed" aria-pressed="false"><span class="tool-icon">🥕</span>Feed</button>
+   <button class="care-tool" type="button" data-tool="soap" aria-pressed="false"><span class="tool-icon">🧽</span>Wash</button>
+   <button class="care-tool" type="button" data-tool="rinse" aria-pressed="false"><span class="tool-icon">🚿</span>Rinse</button>
+   <button class="care-tool" type="button" data-tool="brush" aria-pressed="false"><span class="tool-icon">🪮</span>Brush</button>
+   <button class="care-tool" type="button" data-tool="pet" aria-pressed="true"><span class="tool-icon">💗</span>Pet</button>
+  </div>
+ </div><span id="careDrag" hidden aria-hidden="true"></span>
+</section>
+</main>
 <script>
 (()=>{
 'use strict';
 const canvas=document.getElementById('scene'),ctx=canvas.getContext('2d'),game=document.getElementById('game'),panel=document.getElementById('panel'),title=document.getElementById('title'),message=document.getElementById('message'),action=document.getElementById('action'),pause=document.getElementById('pause'),score=document.getElementById('score');
-let W=640,H=360,scale=1,dpr=1,ground=285,state='start',points=0,y=0,vy=0,obstacles=[],distance=0,clock=0,last=0,since=0,flash=0;
+let W=640,H=360,scale=1,dpr=1,ground=285,state='home',points=0,y=0,vy=0,obstacles=[],distance=0,clock=0,last=0,since=0,flash=0;
 const goal=10,gravity=1040,jumpSpeed=455;
 const picker=document.getElementById('picker'),worldName=document.getElementById('worldName'),choices=Array.from(picker.querySelectorAll('.choice')),worldChoices=Array.from(picker.querySelectorAll('.world-choice'));
 const worlds=[
@@ -65,12 +132,12 @@ function resize(){const r=game.getBoundingClientRect();dpr=Math.min(devicePixelR
 window.addEventListener('resize',resize);resize();
 function updateScore(){score.setAttribute('aria-label',points+' of '+goal+' stars');stars.forEach((s,i)=>{const filled=i<points;if(filled&&!s.classList.contains('filled'))s.classList.add('pop');if(!filled)s.classList.remove('pop');s.classList.toggle('filled',filled);});}
 function show(t,m,b){title.textContent=t;message.textContent=m;action.textContent=b;picker.hidden=state==='paused';panel.hidden=false;pause.hidden=true;}
-function start(){points=0;y=vy=distance=clock=since=flash=0;obstacles=[];trail=[];trailTimer=0;celebration=[];winTime=0;winPanel=false;updateScore();state='play';panel.hidden=true;pause.hidden=false;}
+function start(){if(state!=='start'&&state!=='win'&&state!=='paused')return;points=0;y=vy=distance=clock=since=flash=0;obstacles=[];trail=[];trailTimer=0;celebration=[];winTime=0;winPanel=false;updateScore();state='play';panel.hidden=true;pause.hidden=false;}
 function stop(){if(state!=='play')return;state='paused';show('Paused','Ready to keep going?','Resume');}
 function jump(){if(state==='play'&&y<=0.01){vy=jumpSpeed;y=.01;}}
 action.addEventListener('click',()=>{if(state==='paused'){state='play';panel.hidden=true;pause.hidden=false;}else start();});pause.addEventListener('click',stop);
 game.addEventListener('pointerdown',e=>{if(e.target.closest('button')||state!=='play')return;e.preventDefault();jump();});
-window.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp'){if(e.target&&e.target.closest&&e.target.closest('button')){return;}e.preventDefault();if(state==='play')jump();else action.click();}else if(e.code==='Escape')stop();});
+window.addEventListener('keydown',e=>{if(state==='home'||state==='care')return;if(e.code==='Space'||e.code==='ArrowUp'){if(e.target&&e.target.closest&&e.target.closest('button')){return;}e.preventDefault();if(state==='play')jump();else action.click();}else if(e.code==='Escape')stop();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
 const playerX=()=>Math.max(65,W*.18);
 function update(dt){clock+=dt;const speed=Math.max(125,Math.min(220,W*.35));distance+=speed*dt;since+=dt;if(since>2.0){since=0;obstacles.push({x:W+22,hit:false,passed:false});}if(y>0||vy>0){y+=vy*dt;vy-=gravity*dt;if(y<=0){y=0;vy=0;}}flash=Math.max(0,flash-dt);for(const o of obstacles){o.x-=speed*dt;const dx=o.x-playerX();if(!o.passed&&Math.abs(dx)<25&&y<26){if(!o.hit)flash=.22;o.hit=true;}if(!o.passed&&dx < -32){o.passed=true;if(!o.hit){points++;updateScore();if(points>=goal){beginWin();break;}}}}obstacles=obstacles.filter(o=>o.x>-35);}
@@ -143,7 +210,7 @@ function prepareVariants(){
  if(!unicornSprite.naturalWidth)return;
  variants[0]=unicornSprite;
  try{variants[1]=recolor(1);variants[2]=recolor(2);}catch(e){variants[1]=variants[2]=unicornSprite;}
- choices.forEach((b,i)=>{const cv=b.querySelector('canvas'),p=cv.getContext('2d'),s=variants[i];p.clearRect(0,0,100,100);const ratio=Math.min(96/unicornSprite.naturalWidth,96/unicornSprite.naturalHeight),w=unicornSprite.naturalWidth*ratio,h=unicornSprite.naturalHeight*ratio;p.drawImage(s,(100-w)/2,(100-h)/2,w,h);});
+ choices.forEach((b,i)=>{const cv=b.querySelector('canvas'),p=cv.getContext('2d'),s=variants[i];p.clearRect(0,0,100,100);const ratio=Math.min(96/unicornSprite.naturalWidth,96/unicornSprite.naturalHeight),w=unicornSprite.naturalWidth*ratio,h=unicornSprite.naturalHeight*ratio;p.drawImage(s,(100-w)/2,(100-h)/2,w,h);});drawHomeTiles();
 }
 unicornSprite.addEventListener('load',prepareVariants);if(unicornSprite.complete&&unicornSprite.naturalWidth)prepareVariants();
 function unicorn(x,b){
@@ -172,6 +239,79 @@ function decorations(){
  }
 }
 function draw(){ctx.setTransform(scale*dpr,0,0,scale*dpr,0,0);ctx.clearRect(0,0,W,H);const w=worlds[worldIndex];const sky=ctx.createLinearGradient(0,0,0,ground);sky.addColorStop(0,w.sky[0]);sky.addColorStop(1,w.sky[1]);ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);ellipse(W*.78,ground*.34,33,33,w.sun);if(worldIndex===3)ellipse(W*.78+13,ground*.34-9,29,29,w.sky[0]);for(let i=0;i<4;i++){let x=((i*191+60-distance*.12)%(W+150)+W+150)%(W+150)-60;let cy=ground*(.22+(i%2)*.16);ellipse(x,cy,30,9,w.cloud);ellipse(x+10,cy-7,18,13,w.cloud);}hill(ground*.65,22,74,.15,w.hills[0]);hill(ground*.84,17,49,.36,w.hills[1]);decorations();ctx.fillStyle=w.ground;ctx.fillRect(0,ground,W,H-ground);ctx.fillStyle=w.edge;ctx.fillRect(0,ground, W,5);for(let i=0;i<Math.ceil(W/34)+1;i++){let x=i*34-distance%34;ellipse(x,ground+15+(i%3)*9,2,1.4,w.dots);}for(const o of obstacles)flower(o);drawTrail();ctx.globalAlpha=flash>0?.65:1;unicorn(playerX(),ground-y);ctx.globalAlpha=1;drawCelebration();}
-function frame(t){const dt=last?Math.min(.035,(t-last)/1000):0;last=t;if(state==='play')update(dt);updateEffects(dt);draw();requestAnimationFrame(frame);}requestAnimationFrame(frame);
+
+/* Activity navigation. Dash retains its existing simulation and rules. */
+const homeScreen=document.getElementById('homeScreen'),careScreen=document.getElementById('careScreen'),dashHome=document.getElementById('dashHome'),careCanvas=document.getElementById('careCanvas'),careStage=document.getElementById('careStage'),careTip=document.getElementById('careTip'),careDrag=document.getElementById('careDrag');
+const cp=careCanvas.getContext('2d'),toolButtons=Array.from(careScreen.querySelectorAll('.care-tool')),colorButtons=Array.from(careScreen.querySelectorAll('.care-color'));
+const toolNames=['feed','soap','rinse','brush','pet'],toolIcons={feed:'🥕',soap:'🧽',rinse:'🚿',brush:'🪮',pet:'💗'},toolTips={feed:'Give your unicorn a carrot!',soap:'Rub gently to make bubbles!',rinse:'Wash the bubbles away!',brush:'Brush your unicorn!',pet:'Tap or stroke your unicorn! 💗'};
+let careTool='pet',cw=1,ch=1,careDpr=1,petBox={x:0,y:0,w:1,h:1},careBubbles=[],careParticles=[],reaction=0,careClock=0,careLast=-10,activeDrag=null,activeStroke=null;
+function drawHomeTiles(){
+ if(!unicornSprite.naturalWidth)return;
+ ['dashTile','careTile'].forEach((id,i)=>{const cv=document.getElementById(id);if(!cv)return;const p=cv.getContext('2d'),s=variants[i?1:0]||unicornSprite;const ratio=Math.min(142/unicornSprite.naturalWidth,128/unicornSprite.naturalHeight),w=unicornSprite.naturalWidth*ratio,h=unicornSprite.naturalHeight*ratio;p.clearRect(0,0,220,160);p.drawImage(s,(220-w)/2,143-h,w,h);});
+}
+function goHome(){state='home';homeScreen.hidden=false;careScreen.hidden=true;dashHome.hidden=true;panel.hidden=true;pause.hidden=true;activeDrag=activeStroke=null;careDrag.hidden=true;}
+function openDashGame(){homeScreen.hidden=true;careScreen.hidden=true;dashHome.hidden=false;state='start';points=0;y=vy=clock=distance=since=flash=0;obstacles=[];trail=[];celebration=[];winTime=0;winPanel=false;updateScore();show('🦄 Unicorn Dash','Jump over 10 little flowers!','Play!');resize();}
+function syncCareColors(){colorButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)));}
+function openCareGame(){state='care';homeScreen.hidden=true;careScreen.hidden=false;dashHome.hidden=true;panel.hidden=true;pause.hidden=true;activeDrag=activeStroke=null;careDrag.hidden=true;careBubbles=[];careParticles=[];reaction=0;careClock=0;careLast=-10;chooseTool('pet');syncCareColors();resizeCare();}
+document.getElementById('openDash').addEventListener('click',openDashGame);
+document.getElementById('openCare').addEventListener('click',openCareGame);
+dashHome.addEventListener('click',goHome);document.getElementById('careHome').addEventListener('click',goHome);
+colorButtons.forEach((b,i)=>b.addEventListener('click',()=>{selectUnicorn(i);syncCareColors();}));
+function chooseTool(t){careTool=t;toolButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(toolNames[i]===t)));careTip.textContent=toolTips[t];}
+function resizeCare(){
+ if(state!=='care')return;const r=careStage.getBoundingClientRect();if(r.width<2||r.height<2)return;
+ cw=r.width;ch=r.height;careDpr=Math.min(devicePixelRatio||1,2);careCanvas.width=Math.round(cw*careDpr);careCanvas.height=Math.round(ch*careDpr);
+}
+window.addEventListener('resize',resizeCare);
+if(typeof ResizeObserver!=='undefined')new ResizeObserver(resizeCare).observe(careStage);
+function petLayout(){
+ const ratio=unicornSprite.naturalWidth?unicornSprite.naturalHeight/unicornSprite.naturalWidth:1;
+ const w=Math.min(cw*.72,ch*.72/ratio,390),h=w*ratio;
+ petBox={x:(cw-w)/2,y:Math.max(6,(ch-h)/2-5),w,h};
+ return petBox;
+}
+function carePoint(e){const r=careStage.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};}
+function inPet(p){const b=petLayout(),pad=18;return p.x>=b.x-pad&&p.x<=b.x+b.w+pad&&p.y>=b.y-pad&&p.y<=b.y+b.h+pad;}
+function careBurst(x,y,icons,n=5){for(let i=0;i<n;i++)careParticles.push({x:x/cw,y:y/ch,vx:(Math.random()-.5)*.23,vy:-.07-Math.random()*.22,life:1+Math.random()*.5,max:1.5,icon:icons[i%icons.length],size:15+Math.random()*13});if(careParticles.length>85)careParticles.splice(0,careParticles.length-85);}
+function useCare(p,force=false){
+ if(state!=='care'||!inPet(p))return false;
+ if(!force&&careClock-careLast<(careTool==='feed'?.35:.12))return false;
+ careLast=careClock;const b=petLayout(),u=Math.max(.06,Math.min(.94,(p.x-b.x)/b.w)),v=Math.max(.08,Math.min(.92,(p.y-b.y)/b.h));reaction=.55;
+ if(careTool==='soap'){
+  for(let i=0;i<4;i++)careBubbles.push({u:Math.max(.03,Math.min(.97,u+(Math.random()-.5)*.2)),v:Math.max(.03,Math.min(.97,v+(Math.random()-.5)*.2)),r:.024+Math.random()*.047,phase:Math.random()*6.28});
+  if(careBubbles.length>60)careBubbles.splice(0,careBubbles.length-60);careBurst(p.x,p.y,['🫧','✧'],2);careTip.textContent='Bubbly! 🫧';
+ }else if(careTool==='rinse'){
+  const sorted=careBubbles.map((o,i)=>({i,d:(o.u-u)**2+(o.v-v)**2})).sort((a,b)=>a.d-b.d).slice(0,7);const gone=new Set(sorted.map(a=>a.i));careBubbles=careBubbles.filter((o,i)=>!gone.has(i));careBurst(p.x,p.y,['💧','✧'],5);careTip.textContent=careBubbles.length?'Splash! 💧':'All clean! ✨';
+ }else if(careTool==='feed'){
+  careBurst(b.x+b.w*.79,b.y+b.h*.37,['🥕','💗','✨'],5);careTip.textContent='Yummy! 💗';
+ }else if(careTool==='brush'){careBurst(p.x,p.y,['✨','✧','💗'],4);careTip.textContent='So pretty! ✨';}
+ else{careBurst(p.x,p.y,['💗','💕','✨'],4);careTip.textContent='Happy unicorn! 💗';}
+ return true;
+}
+toolButtons.forEach((button,i)=>{
+ const t=toolNames[i];
+ button.addEventListener('click',()=>chooseTool(t));
+ button.addEventListener('pointerdown',e=>{if(state!=='care'||activeDrag)return;chooseTool(t);activeDrag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};button.setPointerCapture?.(e.pointerId);});
+ button.addEventListener('pointermove',e=>{if(!activeDrag||activeDrag.id!==e.pointerId)return;const a=activeDrag;if(Math.hypot(e.clientX-a.x,e.clientY-a.y)>8)a.moved=true;if(!a.moved)return;careDrag.hidden=false;careDrag.textContent=toolIcons[t];careDrag.style.left=e.clientX+'px';careDrag.style.top=e.clientY+'px';useCare(carePoint(e));});
+ const end=e=>{if(!activeDrag||activeDrag.id!==e.pointerId)return;if(e.type!=='pointercancel'&&activeDrag.moved)useCare(carePoint(e));activeDrag=null;careDrag.hidden=true;};
+ button.addEventListener('pointerup',end);button.addEventListener('pointercancel',end);button.addEventListener('lostpointercapture',end);
+});
+careCanvas.addEventListener('pointerdown',e=>{if(state!=='care'||activeStroke!==null)return;e.preventDefault();activeStroke=e.pointerId;careCanvas.setPointerCapture?.(e.pointerId);useCare(carePoint(e),true);});
+careCanvas.addEventListener('pointermove',e=>{if(activeStroke===e.pointerId&&careTool!=='feed')useCare(carePoint(e));});
+const endStroke=e=>{if(activeStroke===e.pointerId)activeStroke=null;};careCanvas.addEventListener('pointerup',endStroke);careCanvas.addEventListener('pointercancel',endStroke);careCanvas.addEventListener('lostpointercapture',endStroke);
+function updateCare(dt){careClock+=dt;reaction=Math.max(0,reaction-dt);for(const p of careParticles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;}careParticles=careParticles.filter(p=>p.life>0);}
+function drawCare(){
+ if(cw<2||ch<2)return;cp.setTransform(careDpr,0,0,careDpr,0,0);cp.clearRect(0,0,cw,ch);
+ const b=petLayout(),bob=reduceMotion?0:Math.sin(reaction*Math.PI/.55)*Math.min(9,b.h*.035);
+ const ex=(x,y,rx,ry,color)=>{cp.fillStyle=color;cp.beginPath();cp.ellipse(x,y,rx,ry,0,0,Math.PI*2);cp.fill();};
+ for(let i=0;i<7;i++){const x=cw*(.08+(i*37%85)/100),yy=ch*(.08+(i*19%70)/100);ex(x,yy,3+i%3,3+i%3,'#fff9');}
+ ex(cw/2,b.y+b.h+4,b.w*.32,Math.max(3,b.h*.035),'#a084ae38');
+ if(unicornSprite.complete&&unicornSprite.naturalWidth)cp.drawImage(variants[selected]||unicornSprite,b.x,b.y-bob,b.w,b.h);
+ for(const o of careBubbles){const x=b.x+b.w*o.u,yy=b.y+b.h*o.v-bob+Math.sin(careClock*2+o.phase)*2,rr=Math.max(4,b.w*o.r);ex(x,yy,rr,rr,'#eefbffb8');cp.strokeStyle='#a7d9ef';cp.lineWidth=1.3;cp.beginPath();cp.arc(x,yy,rr,0,Math.PI*2);cp.stroke();ex(x-rr*.28,yy-rr*.32,rr*.24,rr*.16,'#fff');}
+ cp.textAlign='center';cp.textBaseline='middle';
+ for(const p of careParticles){cp.save();cp.globalAlpha=Math.min(1,p.life/.3);cp.font=p.size+'px system-ui';cp.fillText(p.icon,p.x*cw,p.y*ch);cp.restore();}
+}
+drawHomeTiles();goHome();
+function frame(t){const dt=last?Math.min(.035,(t-last)/1000):0;last=t;if(state==='care'){updateCare(dt);drawCare();}else if(state!=='home'){if(state==='play')update(dt);updateEffects(dt);draw();}requestAnimationFrame(frame);}requestAnimationFrame(frame);
 })();
 </script></body></html>
