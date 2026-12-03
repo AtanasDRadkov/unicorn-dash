@@ -140,7 +140,7 @@
 .activity-stage canvas{position:absolute;inset:0;width:100%;height:100%}
 .activity-tip{position:absolute;bottom:7px;left:6px;right:6px;text-align:center;font-weight:800;color:#795c90;font-size:clamp(13px,3vw,17px);pointer-events:none}
 .activity-controls{display:grid;gap:7px;flex-shrink:0}
-.accessory-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.accessory-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
 .accessory-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
 .accessory-tab,.accessory-option,.party-option{border:2px solid #d9bee6;border-radius:14px;background:#fffaf8;color:#69467e;display:grid;justify-items:center;gap:2px;min-width:0;min-height:48px;padding:5px 2px;font:800 12px system-ui;cursor:pointer}
 .accessory-tab[aria-pressed=true],.accessory-option[aria-pressed=true],.party-option[aria-pressed=true]{background:#f2e0ff;border-color:#9466b0}
@@ -167,6 +167,8 @@
 }
 @media(orientation:portrait) and (max-height:620px){#homeScreen .tile-art{height:clamp(50px,13dvh,80px);margin-bottom:3px}#homeScreen .home-title{font-size:27px}#homeScreen .home-sub{font-size:14px}.audio-controls{margin-top:6px}.accessory-icon{font-size:24px}.activity-controls{gap:4px}.party-option,.accessory-option,.accessory-tab{min-height:42px}}
 @media(prefers-reduced-motion:reduce){.balloon-shape{transition:none}.party-confetti span{animation:none;display:none}}
+@media(orientation:landscape) and (max-height:550px){#dressScreen .accessory-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}#dressScreen .accessory-tab{min-height:40px;padding:3px 2px}#dressScreen .activity-controls{gap:5px}}
+@media(orientation:portrait) and (max-height:620px){#dressScreen .accessory-tab{min-height:39px;padding:3px 2px}}
 </style>
 </head>
 <body><main id="game" aria-label="Unicorn World"><canvas id="scene" aria-hidden="true"></canvas><div class="hud"><div id="score" role="img" aria-label="0 of 10 stars"></div><button id="pause" aria-label="Pause game" hidden>Ⅱ</button></div><div id="worldName" aria-live="polite">🌼 Sunny Meadow</div><div id="hint">Tap anywhere to jump</div><div id="panel"><div class="card"><h1 id="title">🦄 Unicorn Dash</h1><p id="message">Jump over 10 little flowers!</p><div id="picker"><div class="unicorn-picker"><div class="label">Choose your unicorn</div><div class="choices" role="group" aria-label="Choose your unicorn"><button class="choice" type="button" data-unicorn="0" aria-pressed="true" aria-label="Pink unicorn"><canvas width="100" height="100"></canvas>Pink</button><button class="choice" type="button" data-unicorn="1" aria-pressed="false" aria-label="Lavender unicorn"><canvas width="100" height="100"></canvas>Lavender</button><button class="choice" type="button" data-unicorn="2" aria-pressed="false" aria-label="Rainbow unicorn"><canvas width="100" height="100"></canvas>Rainbow</button></div></div><div class="world-picker"><div class="label">Choose your world</div><div class="world-choices" role="group" aria-label="Choose your world"><button class="world-choice" type="button" aria-pressed="true" aria-label="Sunny Meadow"><span class="preview meadow" aria-hidden="true">🌼</span>Sunny Meadow</button><button class="world-choice" type="button" aria-pressed="false" aria-label="Candy Land"><span class="preview candy" aria-hidden="true">🍭</span>Candy Land</button><button class="world-choice" type="button" aria-pressed="false" aria-label="Rainbow Clouds"><span class="preview clouds" aria-hidden="true">🌈</span>Rainbow Clouds</button><button class="world-choice" type="button" aria-pressed="false" aria-label="Starry Night"><span class="preview night" aria-hidden="true">🌙</span>Starry Night</button></div></div></div><button id="action">Play!</button></div></div>
@@ -191,7 +193,7 @@
  <div class="care-body">
   <div id="careStage"><canvas id="careCanvas" aria-label="Your unicorn" role="img"></canvas><div id="careTip">Tap your unicorn! 💗</div></div>
   <div class="care-tools" role="group" aria-label="Care tools">
-   <button class="care-tool" type="button" data-tool="feed" aria-pressed="false"><span class="tool-icon">🥕</span>Feed</button>
+   <button class="care-tool" type="button" data-tool="feed" aria-pressed="false"><span class="tool-icon">⭐</span>Treats</button>
    <button class="care-tool" type="button" data-tool="soap" aria-pressed="false"><span class="tool-icon">🧽</span>Wash</button>
    <button class="care-tool" type="button" data-tool="rinse" aria-pressed="false"><span class="tool-icon">🚿</span>Rinse</button>
    <button class="care-tool" type="button" data-tool="brush" aria-pressed="false"><span class="tool-icon">🪮</span>Brush</button>
@@ -363,7 +365,7 @@ function draw(){ctx.setTransform(scale*dpr,0,0,scale*dpr,0,0);ctx.clearRect(0,0,
 /* Activity navigation. Dash retains its existing simulation and rules. */
 const homeScreen=document.getElementById('homeScreen'),careScreen=document.getElementById('careScreen'),dashHome=document.getElementById('dashHome'),careCanvas=document.getElementById('careCanvas'),careStage=document.getElementById('careStage'),careTip=document.getElementById('careTip'),careDrag=document.getElementById('careDrag');
 const cp=careCanvas.getContext('2d'),toolButtons=Array.from(careScreen.querySelectorAll('.care-tool')),colorButtons=Array.from(careScreen.querySelectorAll('.care-color'));
-const toolNames=['feed','soap','rinse','brush','pet'],toolIcons={feed:'🥕',soap:'🧽',rinse:'🚿',brush:'🪮',pet:'💗'},toolTips={feed:'Give your unicorn a carrot!',soap:'Rub gently to make bubbles!',rinse:'Wash the bubbles away!',brush:'Brush your unicorn!',pet:'Tap or stroke your unicorn! 💗'};
+const toolNames=['feed','soap','rinse','brush','pet'],toolIcons={feed:'⭐',soap:'🧽',rinse:'🚿',brush:'🪮',pet:'💗'},toolTips={feed:'Give your unicorn a magical star treat!',soap:'Rub gently to make bubbles!',rinse:'Wash the bubbles away!',brush:'Brush the mane until it sparkles!',pet:'Give your unicorn some love! 💗'};
 let careTool='pet',cw=1,ch=1,careDpr=1,petBox={x:0,y:0,w:1,h:1},careBubbles=[],careParticles=[],reaction=0,careClock=0,careLast=-10,activeDrag=null,activeStroke=null;
 function drawHomeTiles(){
  if(!unicornSprite.naturalWidth)return;
@@ -403,9 +405,9 @@ function useCare(p,force=false){
  }else if(careTool==='rinse'){
   const sorted=careBubbles.map((o,i)=>({i,d:(o.u-u)**2+(o.v-v)**2})).sort((a,b)=>a.d-b.d).slice(0,7);const gone=new Set(sorted.map(a=>a.i));careBubbles=careBubbles.filter((o,i)=>!gone.has(i));careBurst(p.x,p.y,['💧','✧'],5);careTip.textContent=careBubbles.length?'Splash! 💧':'All clean! ✨';
  }else if(careTool==='feed'){
-  careBurst(b.x+b.w*.79,b.y+b.h*.37,['🥕','💗','✨'],5);careTip.textContent='Yummy! 💗';
- }else if(careTool==='brush'){careBurst(p.x,p.y,['✨','✧','💗'],4);careTip.textContent='So pretty! ✨';}
- else{careBurst(p.x,p.y,['💗','💕','✨'],4);careTip.textContent='Happy unicorn! 💗';}
+  careBurst(b.x+b.w*.86,b.y+b.h*.43,['⭐','🌟','⭐'],5);careTip.textContent='Yummy magic star treats! ⭐';
+ }else if(careTool==='brush'){careBurst(p.x,p.y,['✧','✨','✧'],5);careTip.textContent='Shiny, silky mane! ✨';}
+ else{careBurst(p.x,p.y,['💗','💕','💖'],5);careTip.textContent='Your unicorn feels loved! 💗';}
  return true;
 }
 toolButtons.forEach((button,i)=>{
@@ -545,9 +547,11 @@ const dressGroups=[
  {name:'Head',icon:'👑',options:[['None','✕'],['Crown','👑'],['Hat','🎩'],['Flowers','🌸']]},
  {name:'Bow',icon:'🎀',options:[['None','✕'],['Pink bow','🎀'],['Butterfly','🦋'],['Flower','🌺']]},
  {name:'Jewels',icon:'💎',options:[['None','✕'],['Gem','💎'],['Heart','💗'],['Star','⭐']]},
- {name:'Magic',icon:'✨',options:[['None','✕'],['Rainbow','🌈'],['Stars','✨'],['Butterfly','🦋']]}
+ {name:'Magic',icon:'✨',options:[['None','✕'],['Rainbow','🌈'],['Stars','✨'],['Butterfly','🦋']]},
+ {name:'Outfit',icon:'👗',options:[['None','✕'],['Princess','👗'],['Rainbow','🌈'],['Pajamas','🌙']]},
+ {name:'Shoes',icon:'👢',options:[['None','✕'],['Pink boots','👢'],['Gold shoes','⭐'],['Purple boots','💜']]}
 ];
-let dressTab=0,dressItems=[0,0,0,0],dressClock=0,dressHappy=0;
+let dressTab=0,dressItems=[0,0,0,0,0,0],dressClock=0,dressHappy=0;
 const dressTabs=[],dressOptions=get('dressOptions');
 function makeMiniChoice(parent,klass,name,icon,handler){const b=document.createElement('button'),s=document.createElement('span'),l=document.createElement('span');b.type='button';b.className=klass;b.setAttribute('aria-label',name);s.className='accessory-icon';s.textContent=icon;l.textContent=name;b.appendChild(s);b.appendChild(l);parent.appendChild(b);b.addEventListener('click',handler);return b;}
 function refreshDress(){
@@ -555,20 +559,59 @@ function refreshDress(){
  dressOptions.textContent='';dressGroups[dressTab].options.forEach((o,i)=>{const b=makeMiniChoice(dressOptions,'accessory-option',o[0],o[1],()=>{dressItems[dressTab]=i;if(i)sound('sparkle');dressTip.textContent=i?'Lovely choice! 💗':'Try another accessory!';refreshDress();});b.setAttribute('aria-pressed',String(dressItems[dressTab]===i));});
 }
 dressGroups.forEach((g,i)=>dressTabs.push(makeMiniChoice(get('dressTabs'),'accessory-tab',g.name,g.icon,()=>{dressTab=i;refreshDress();})));
-function resetDress(){dressItems=[0,0,0,0];dressTab=0;dressHappy=0;dressTip.textContent='Make your unicorn magical!';refreshDress();}
+function resetDress(){dressItems=[0,0,0,0,0,0];dressTab=0;dressHappy=0;dressTip.textContent='Make your unicorn magical!';refreshDress();}
 function openDressGame(){goHome();state='dress';homeScreen.hidden=true;dressScreen.hidden=false;dressHappy=0;refreshDress();drawDress();}
 get('openDress').addEventListener('click',openDressGame);get('dressHome').addEventListener('click',goHome);get('dressColor').addEventListener('click',()=>selectUnicorn((selected+1)%3));get('dressClear').addEventListener('click',resetDress);
 get('dressCelebrate').addEventListener('click',()=>{dressHappy=2.2;dressTip.textContent='You made a beautiful unicorn! 💗';sound('yay');});
 function fitMiniCanvas(cv,stage,ct){const a=stage.getBoundingClientRect(),w=a.width,h=a.height;if(w<2||h<2)return null;const d=Math.min(devicePixelRatio||1,2),ww=Math.round(w*d),hh=Math.round(h*d);if(cv.width!==ww||cv.height!==hh){cv.width=ww;cv.height=hh;}ct.setTransform(d,0,0,d,0,0);ct.clearRect(0,0,w,h);return {w,h};}
 function miniEmoji(ct,icon,x,y,size){ct.font=size+'px system-ui';ct.textAlign='center';ct.textBaseline='middle';ct.fillText(icon,x,y);}
 function miniOval(ct,x,y,rx,ry,fill){ct.fillStyle=fill;ct.beginPath();ct.ellipse(x,y,rx,ry,0,0,Math.PI*2);ct.fill();}
+// Draw fitted garments in the original sprite's normalized coordinate space.
+// Paths follow the coat, avoiding the wings, face and mane.
+function drawOutfit(ct,px,py,pw,ph,kind){
+ if(!kind)return;
+ ct.save();ct.translate(px,py);ct.scale(pw,ph);ct.lineJoin='round';ct.lineCap='round';ct.lineWidth=.009;
+ const palette=kind===1?['#f8b4d4','#e987bb','#fff0f9','#b95c95']:kind===2?['#b7dafa','#9bc9ed','#fff5fa','#769dbd']:['#c5b7f0','#b09ce3','#e9e0ff','#8e78bd'];
+ // Body panel: curved around the mane and stops at the upper legs.
+ ct.beginPath();ct.moveTo(.294,.593);ct.bezierCurveTo(.319,.553,.368,.536,.431,.537);ct.lineTo(.468,.535);ct.bezierCurveTo(.477,.595,.472,.628,.485,.658);ct.bezierCurveTo(.545,.669,.596,.622,.617,.558);ct.lineTo(.69,.554);ct.lineTo(.69,.742);ct.bezierCurveTo(.595,.773,.463,.771,.39,.753);ct.lineTo(.277,.735);ct.bezierCurveTo(.27,.689,.278,.63,.294,.593);ct.closePath();
+ ct.fillStyle=palette[0];ct.fill();ct.strokeStyle=palette[3];ct.stroke();
+ ct.save();ct.clip();
+ if(kind===2){const colors=['#f5a7cc','#ffd49c','#fff1a3','#b8e6cb','#acd4fa','#cdbaf5'];colors.forEach((col,i)=>{ct.fillStyle=col;ct.fillRect(.26,.54+i*.038,.45,.041);});}
+ if(kind===3){for(let i=0;i<9;i++){const xx=.30+(i%5)*.075,yy=.58+Math.floor(i/5)*.115;ct.fillStyle=i%2?'#fff3ba':'#f8f2ff';ct.beginPath();ct.arc(xx,yy,.011,0,Math.PI*2);ct.fill();}}
+ ct.restore();
+ if(kind===1||kind===2){
+  // A flared skirt at the hindquarters, below the wing.
+  ct.beginPath();ct.moveTo(.345,.671);ct.quadraticCurveTo(.405,.7,.459,.681);ct.bezierCurveTo(.464,.722,.495,.76,.51,.795);ct.quadraticCurveTo(.478,.832,.444,.801);ct.quadraticCurveTo(.401,.84,.364,.805);ct.quadraticCurveTo(.323,.827,.284,.795);ct.quadraticCurveTo(.312,.729,.345,.671);ct.closePath();ct.fillStyle=palette[1];ct.fill();ct.strokeStyle=palette[3];ct.stroke();
+  ct.strokeStyle=palette[2];ct.lineWidth=.008;for(let i=0;i<3;i++){ct.beginPath();ct.moveTo(.36+i*.034,.701);ct.quadraticCurveTo(.343+i*.045,.754,.33+i*.07,.796);ct.stroke();}
+  ct.fillStyle=palette[2];ct.beginPath();ct.ellipse(.401,.704,.021,.018,0,0,Math.PI*2);ct.fill();
+ }else{
+  ct.strokeStyle=palette[2];ct.lineWidth=.012;ct.beginPath();ct.moveTo(.31,.73);ct.quadraticCurveTo(.49,.78,.682,.729);ct.stroke();
+  ct.fillStyle='#fff2b7';ct.beginPath();ct.arc(.58,.705,.019,0,Math.PI*2);ct.fill();
+ }
+ ct.restore();
+}
+function drawShoes(ct,px,py,pw,ph,kind){
+ if(!kind)return;
+ ct.save();ct.translate(px,py);ct.scale(pw,ph);ct.lineJoin='round';ct.lineWidth=.009;
+ const colors=kind===1?['#ee96c2','#b8568c','#ffdcef']:kind===2?['#f4cf78','#b58b39','#fff1b3']:['#ad92e4','#785db8','#e9ddff'];
+ // The far hind hoof, then the two nearer hooves. The bent hoof has its own smaller shoe.
+ const feet=[
+ {x:.398,y:.887,w:.044,h:.066,angle:0},
+ {x:.552,y:.858,w:.063,h:.065,angle:-.52},
+ {x:.269,y:.875,w:.108,h:.107,angle:0},
+ {x:.600,y:.875,w:.103,h:.107,angle:0}
+ ];
+ for(const f of feet){ct.save();ct.translate(f.x+f.w/2,f.y+f.h/2);ct.rotate(f.angle);const l=-f.w/2,t=-f.h/2,rr=f.w/2,bb=f.h/2;
+ ct.beginPath();ct.moveTo(l,t);ct.quadraticCurveTo(0,t-.008,rr,t);ct.lineTo(rr,bb-.012);ct.quadraticCurveTo(rr,bb,l+f.w*.18,bb);ct.quadraticCurveTo(l,bb,l,bb-.012);ct.closePath();ct.fillStyle=colors[0];ct.fill();ct.strokeStyle=colors[1];ct.stroke();ct.fillStyle=colors[2];ct.fillRect(l+.006,t+.009,f.w-.012,.013);ct.restore();}
+ ct.restore();
+}
 function drawDress(){
  const a=fitMiniCanvas(dressCanvas,dressStage,dc);if(!a)return;const {w,h}=a,ratio=unicornSprite.naturalWidth?unicornSprite.naturalHeight/unicornSprite.naturalWidth:1;
  const pw=Math.min(w*.72,h*.69/ratio,430),ph=pw*ratio,px=(w-pw)/2,py=(h-ph)/2-(reduceMotion?0:Math.sin(dressHappy*8)*Math.min(7,dressHappy*4));
  miniOval(dc,w/2,py+ph+5,pw*.31,Math.max(3,ph*.028),'#a084ae38');
  const magic=dressItems[3];
  if(magic){dc.save();dc.globalAlpha=.65;const col=magic===1?'#f6afd5':magic===2?'#e6bdff':'#b6d9ff';miniOval(dc,px+pw*.23,py+ph*.36,pw*.24,ph*.25,col);miniOval(dc,px+pw*.77,py+ph*.36,pw*.22,ph*.23,col);dc.restore();for(let i=0;i<6;i++){const angle=i*Math.PI/3+dressClock*.35;miniEmoji(dc,dressGroups[3].options[magic][1],w/2+Math.cos(angle)*pw*.49,py+ph*.45+Math.sin(angle)*ph*.46,Math.max(16,pw*.085));}}
- if(unicornSprite.complete&&unicornSprite.naturalWidth)dc.drawImage(variants[selected]||unicornSprite,px,py,pw,ph);
+ if(unicornSprite.complete&&unicornSprite.naturalWidth){dc.drawImage(variants[selected]||unicornSprite,px,py,pw,ph);drawOutfit(dc,px,py,pw,ph,dressItems[4]);drawShoes(dc,px,py,pw,ph,dressItems[5]);}
  if(dressItems[0])miniEmoji(dc,dressGroups[0].options[dressItems[0]][1],px+pw*.72,py+ph*.12,Math.max(22,pw*.22));
  if(dressItems[1])miniEmoji(dc,dressGroups[1].options[dressItems[1]][1],px+pw*.59,py+ph*.37,Math.max(20,pw*.16));
  if(dressItems[2]){dc.strokeStyle='#d6a452';dc.lineWidth=Math.max(2,pw*.015);dc.beginPath();dc.ellipse(px+pw*.68,py+ph*.55,pw*.09,ph*.075,-.35,0,Math.PI*2);dc.stroke();miniEmoji(dc,dressGroups[2].options[dressItems[2]][1],px+pw*.69,py+ph*.61,Math.max(17,pw*.12));}
